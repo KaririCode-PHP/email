@@ -129,8 +129,8 @@ final readonly class MimeWriter
     private function body(Email $email): MimePart
     {
         $content = $this->alternative($email->text, $email->html);
-        $inline = array_values(array_filter($email->attachments, static fn(Attachment $attachment): bool => $attachment->isInline()));
-        $files = array_values(array_filter($email->attachments, static fn(Attachment $attachment): bool => !$attachment->isInline()));
+        $inline = array_filter($email->attachments, static fn(Attachment $attachment): bool => $attachment->isInline());
+        $files = array_filter($email->attachments, static fn(Attachment $attachment): bool => !$attachment->isInline());
 
         if ($inline !== []) {
             $content = MimePart::multipart('related', $this->boundary(), [$content, ...array_map(self::attachment(...), $inline)]);

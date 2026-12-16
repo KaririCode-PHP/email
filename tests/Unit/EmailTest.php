@@ -193,6 +193,24 @@ final class EmailTest extends TestCase
     }
 
     #[Test]
+    public function addressesAndAttachmentsPassedByNameStillFormLists(): void
+    {
+        $email = new Email(self::address('a@b'))
+            ->withTo(...['first' => self::address('to@example.org')])
+            ->withCc(...['first' => self::address('cc@example.org')])
+            ->withBcc(...['first' => self::address('bcc@example.org')])
+            ->withReplyTo(...['first' => self::address('reply@example.org')])
+            ->withAttachment(...['first' => Attachment::file('x', 'x.txt')]);
+
+        self::assertTrue(array_is_list($email->to));
+        self::assertTrue(array_is_list($email->cc));
+        self::assertTrue(array_is_list($email->bcc));
+        self::assertTrue(array_is_list($email->replyTo));
+        self::assertTrue(array_is_list($email->attachments));
+        self::assertTrue(array_is_list($email->recipients()));
+    }
+
+    #[Test]
     public function theEnvelopeSenderIsFromUntilSetApart(): void
     {
         $email = new Email(self::address('noreply@example.org'));

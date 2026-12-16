@@ -159,6 +159,17 @@ final class HeaderEncoderTest extends TestCase
     }
 
     #[Test]
+    public function aLineOf78CharactersStaysAndOneOf79Folds(): void
+    {
+        $fits = 'X: ' . str_repeat('a', 73) . ' b';
+        $over = 'X: ' . str_repeat('a', 74) . ' b';
+
+        self::assertSame([78, 79], [strlen($fits), strlen($over)]);
+        self::assertSame($fits, HeaderEncoder::fold($fits));
+        self::assertSame('X: ' . str_repeat('a', 74) . "\r\n b", HeaderEncoder::fold($over));
+    }
+
+    #[Test]
     public function aWordLongerThanALineIsNeverBroken(): void
     {
         $word = str_repeat('y', 100);

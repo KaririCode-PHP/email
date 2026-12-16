@@ -115,10 +115,6 @@ final readonly class HeaderEncoder
     /** A header line folded at spaces so each line keeps to 78 characters where the words allow. */
     public static function fold(string $line): string
     {
-        if (strlen($line) <= self::LINE) {
-            return $line;
-        }
-
         $folded = '';
         $current = '';
 
@@ -161,6 +157,6 @@ final readonly class HeaderEncoder
 
     private static function longestWord(string $value): int
     {
-        return max(0, ...array_map(strlen(...), explode(' ', $value)));
+        return max(array_map(strlen(...), explode(' ', $value)));
     }
 }

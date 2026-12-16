@@ -153,19 +153,13 @@ final readonly class Email
      */
     public function recipients(): array
     {
-        $seen = [];
         $recipients = [];
 
         foreach ([...$this->to, ...$this->cc, ...$this->bcc] as $address) {
-            $key = $address->key();
-
-            if (!isset($seen[$key])) {
-                $seen[$key] = true;
-                $recipients[] = $address;
-            }
+            $recipients[$address->key()] ??= $address;
         }
 
-        return $recipients;
+        return array_values($recipients);
     }
 
     /**
@@ -178,15 +172,17 @@ final readonly class Email
         $seen = [];
 
         foreach ($attachments as $attachment) {
-            if ($attachment->contentId === null) {
+            $contentId = $attachment->contentId;
+
+            if ($contentId === null) {
                 continue;
             }
 
-            if (isset($seen[$attachment->contentId])) {
-                throw InvalidMessageException::duplicateContentId($attachment->contentId);
+            if (isset($seen[$contentId])) {
+                throw InvalidMessageException::duplicateContentId($contentId);
             }
 
-            $seen[$attachment->contentId] = true;
+            $seen[$contentId] = $attachment;
         }
     }
 }

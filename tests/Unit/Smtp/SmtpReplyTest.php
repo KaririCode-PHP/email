@@ -50,6 +50,7 @@ final class SmtpReplyTest extends TestCase
         yield [200, false, true];
         yield [250, false, true];
         yield [299, false, true];
+        yield [300, false, false];
         yield [354, false, false];
         yield [399, false, false];
         yield [400, true, false];

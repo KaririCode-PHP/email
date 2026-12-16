@@ -70,6 +70,13 @@ final class CapabilitiesTest extends TestCase
     }
 
     #[Test]
+    public function aKeywordSentTwiceJoinsItsParameters(): void
+    {
+        self::assertSame(10, self::ehlo('mx', 'SIZE', 'SIZE 10')->sizeLimit());
+        self::assertSame(['PLAIN', 'LOGIN'], self::ehlo('mx', 'AUTH', 'AUTH PLAIN', 'AUTH LOGIN')->authMechanisms());
+    }
+
+    #[Test]
     public function aServerThatSendsNoSizeGivesNoLimit(): void
     {
         self::assertNull(self::ehlo('mx', 'PIPELINING')->sizeLimit());

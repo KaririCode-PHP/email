@@ -336,10 +336,19 @@ final class SmtpSessionTest extends TestCase
         self::assertStringEndsWith('|RSET', $connection->commands());
     }
 
-    #[Test]
-    public function aFailedRsetDoesNotHideTheRefusal(): void
+    /** @return iterable<string, array{string|Throwable}> */
+    public static function failedResets(): iterable
     {
-        $connection = self::script(['250 OK', '550 5.1.1 No such user', ConnectionFailedException::connectionLost()]);
+        yield 'a lost connection' => [ConnectionFailedException::connectionLost()];
+        yield 'a timeout' => [SmtpTimeoutException::after(1.0)];
+        yield 'a broken reply' => ['garbage'];
+    }
+
+    #[Test]
+    #[DataProvider('failedResets')]
+    public function aFailedRsetDoesNotHideTheRefusal(string|Throwable $outcome): void
+    {
+        $connection = self::script(['250 OK', '550 5.1.1 No such user', $outcome]);
 
         $this->expectException(DeliveryRejectedException::class);
 
@@ -352,6 +361,9 @@ final class SmtpSessionTest extends TestCase
         yield 'MAIL for good' => [['550 5.7.1 Sender denied'], DeliveryRejectedException::byReply('MAIL', new SmtpReply(550, ['5.7.1 Sender denied']))];
         yield 'MAIL for now' => [['451 4.3.0 Try later'], DeliveryDeferredException::byReply('MAIL', new SmtpReply(451, ['4.3.0 Try later']))];
         yield 'MAIL with a code out of place' => [['354 What?'], SmtpProtocolException::unexpectedReply('MAIL', 354)];
+        yield 'MAIL with 500' => [['500 Syntax error'], DeliveryRejectedException::byReply('MAIL', new SmtpReply(500, ['Syntax error']))];
+        yield 'MAIL with 400' => [['400 Try later'], DeliveryDeferredException::byReply('MAIL', new SmtpReply(400, ['Try later']))];
+        yield 'MAIL with 399' => [['399 What?'], SmtpProtocolException::unexpectedReply('MAIL', 399)];
         yield 'DATA for good' => [['250 OK', '250 OK', '554 5.5.1 No valid recipients'], DeliveryRejectedException::byReply('DATA', new SmtpReply(554, ['5.5.1 No valid recipients']))];
         yield 'the data for good' => [['250 OK', '250 OK', '354 Go', '552 5.3.4 Too big'], DeliveryRejectedException::byReply('DATA', new SmtpReply(552, ['5.3.4 Too big']))];
         yield 'the data for now' => [['250 OK', '250 OK', '354 Go', '451 4.7.1 Greylisted'], DeliveryDeferredException::byReply('DATA', new SmtpReply(451, ['4.7.1 Greylisted']))];
@@ -455,6 +467,7 @@ final class SmtpSessionTest extends TestCase
         yield 'no separator' => ['250OK'];
         yield 'an empty line' => [''];
         yield 'text alone' => ['OK'];
+        yield 'a line feed inside' => ["220 mx\nESMTP"];
     }
 
     #[Test]

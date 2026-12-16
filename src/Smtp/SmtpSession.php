@@ -135,16 +135,14 @@ final readonly class SmtpSession
         if ($mechanism === AuthMechanism::Login) {
             $reply = $this->command('AUTH LOGIN');
         } else {
-            $reply = $this->command('AUTH ' . $mechanism->value . ' ' . $responses[0]);
-            $responses = array_slice($responses, 1);
+            $reply = $this->command('AUTH ' . $mechanism->value . ' ' . array_shift($responses));
         }
 
+        // Each response answers a challenge; once the server stops challenging, the rest stay unsent.
         foreach ($responses as $response) {
-            if ($reply->code !== 334) {
-                break;
+            if ($reply->code === 334) {
+                $reply = $this->command($response);
             }
-
-            $reply = $this->command($response);
         }
 
         if ($reply->code === 334) {
@@ -212,7 +210,7 @@ final readonly class SmtpSession
     /** @throws ConnectionFailedException|SmtpTimeoutException|SmtpProtocolException */
     private function read(): SmtpReply
     {
-        $code = 0;
+        $code = null;
         $lines = [];
 
         do {
@@ -220,17 +218,17 @@ final readonly class SmtpSession
                 throw SmtpProtocolException::tooManyLines(self::MAX_REPLY_LINES);
             }
 
-            if (preg_match('/\A([2-5]\d\d)(?:([ -])(.*))?\z/s', $this->connection->readLine(), $match) !== 1) {
+            if (preg_match('/\A(?<code>[2-5]\d\d)(?:(?<separator>[ -])(?<text>.*))?\z/', $this->connection->readLine(), $match) !== 1) {
                 throw SmtpProtocolException::malformedReply();
             }
 
-            if ($lines !== [] && (int) $match[1] !== $code) {
+            if ($code !== null && (int) $match['code'] !== $code) {
                 throw SmtpProtocolException::inconsistentReply();
             }
 
-            $code = (int) $match[1];
-            $lines[] = $match[3] ?? '';
-        } while (($match[2] ?? '') === '-');
+            $code = (int) $match['code'];
+            $lines[] = $match['text'] ?? '';
+        } while (($match['separator'] ?? '') === '-');
 
         return new SmtpReply($code, $lines);
     }

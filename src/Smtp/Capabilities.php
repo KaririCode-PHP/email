@@ -44,7 +44,7 @@ final readonly class Capabilities
             $parameters = $parts[1] ?? '';
 
             if (str_starts_with($keyword, 'AUTH=')) {
-                [$keyword, $parameters] = ['AUTH', trim(substr($keyword, 5) . ' ' . $parameters)];
+                [$keyword, $parameters] = ['AUTH', substr($keyword, 5) . ' ' . $parameters];
             }
 
             $keywords[$keyword] = isset($keywords[$keyword]) ? trim($keywords[$keyword] . ' ' . $parameters) : $parameters;

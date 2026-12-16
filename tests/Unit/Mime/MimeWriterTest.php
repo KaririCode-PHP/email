@@ -99,6 +99,8 @@ final class MimeWriterTest extends TestCase
         yield 'a line of 74 characters' => [str_repeat('x', 73) . ' ', str_repeat('x', 73) . "=20\r\n"];
         yield 'a line of 75 characters' => [str_repeat('x', 74) . ' ', str_repeat('x', 74) . "=\r\n=20\r\n"];
         yield 'after a soft line break' => [str_repeat('x', 76) . ' ', str_repeat('x', 75) . "=\r\nx=20\r\n"];
+        yield 'a second line of 74 characters' => ["a\n" . str_repeat('x', 73) . ' ', "a\r\n" . str_repeat('x', 73) . "=20\r\n"];
+        yield 'a second line of 75 characters' => ["a\n" . str_repeat('x', 74) . ' ', "a\r\n" . str_repeat('x', 74) . "=\r\n=20\r\n"];
     }
 
     #[Test]
@@ -109,6 +111,39 @@ final class MimeWriterTest extends TestCase
         $raw = Messages::writer()->write($email)->raw;
 
         self::assertStringEndsWith("quoted-printable\r\n\r\n" . $body, $raw);
+    }
+
+    #[Test]
+    public function everyInlinePartAndEveryFileIsWritten(): void
+    {
+        $email = Messages::simple()
+            ->withHtml('<img src="cid:a@example.org"><img src="cid:b@example.org">')
+            ->withAttachment(
+                Attachment::inline('A', 'a@example.org', 'image/png'),
+                Attachment::file('1', 'one.txt', 'text/plain'),
+                Attachment::inline('B', 'b@example.org', 'image/gif'),
+                Attachment::file('2', 'two.txt', 'text/plain'),
+            );
+        $raw = Messages::writer()->write($email)->raw;
+
+        self::assertSame(1, substr_count($raw, 'Content-ID: <a@example.org>'));
+        self::assertSame(1, substr_count($raw, 'Content-ID: <b@example.org>'));
+        self::assertSame(1, substr_count($raw, 'filename="one.txt"'));
+        self::assertSame(1, substr_count($raw, 'filename="two.txt"'));
+        self::assertLessThan(strpos($raw, 'filename="one.txt"'), strpos($raw, 'Content-ID: <b@example.org>'), 'the inline parts sit inside related, before the files');
+    }
+
+    #[Test]
+    public function theCheckBeforeEncodingCountsBothBodiesAndTheAttachments(): void
+    {
+        $email = new Email(new Address('a@example.org'))->withTo(new Address('b@example.org'))
+            ->withText('t')
+            ->withHtml(str_repeat('h', 1500))
+            ->withAttachment(Attachment::file(str_repeat('f', 600), 'f.bin'));
+
+        $this->expectExceptionObject(InvalidMessageException::tooLarge(2101, 2000, 'the writer'));
+
+        Messages::writer(maxBytes: 2000)->write($email);
     }
 
     #[Test]

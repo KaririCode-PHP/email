@@ -143,6 +143,8 @@ final class SmtpSettingsTest extends TestCase
         yield 'a space' => ['client example', false];
         yield 'empty' => ['', false];
         yield 'a command after it' => ["client\r\nMAIL FROM:<x@y>", false];
+        yield 'a name of 253' => [implode('.', array_fill(0, 3, str_repeat('a', 63))) . '.' . str_repeat('b', 61), true];
+        yield 'a name of 254' => [implode('.', array_fill(0, 3, str_repeat('a', 63))) . '.' . str_repeat('b', 62), false];
     }
 
     #[Test]
