@@ -1,12 +1,16 @@
 # QD-V460-COMPLIANCE: kariricode/email
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs on 2026-12-16 of the release candidate of 1.0.0: every command
-below ran on PHP 8.4.28 with KaririCode Devkit 1.8.0 (`kcode.phar`, SHA-256
+measured runs on 2026-12-16 of `main` at `016eaf8aad76edd74aaba7e91744973d38b562f2`:
+every command below ran on PHP 8.4.28 with KaririCode Devkit 1.8.0
+(`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`), the tools
 locked in `devkit.lock` and the runtime locked in `composer.lock`
-(kariricode/exception 2.1.2, kariricode/contract 2.16.0, psr/clock 1.0.0).
-The component version is the first release (1.0.0).
+(kariricode/exception 2.1.2, kariricode/contract 2.16.0, psr/clock 1.0.0),
+and the CI run of that revision,
+[run 49850564194](https://github.com/KaririCode-PHP/email/actions/runs/49850564194),
+passed the same gates on PHP 8.4 and the suites on PHP 8.5 with the lowest
+dependencies. The component version is the first release (1.0.0).
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -61,7 +65,8 @@ in their own code.
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` and on pull requests.
+CI repeats every row above on each push to `main` and on pull requests
+([run 49850564194](https://github.com/KaririCode-PHP/email/actions/runs/49850564194)).
 
 ## Not automated
 
