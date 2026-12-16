@@ -172,8 +172,28 @@ final readonly class MimeWriter
     {
         return MimePart::leaf(
             ["Content-Type: text/{$subtype}; charset=utf-8", 'Content-Transfer-Encoding: quoted-printable'],
-            quoted_printable_encode((string) preg_replace('/\r\n|\r|\n/', "\r\n", $text)),
+            self::quotedPrintable((string) preg_replace('/\r\n|\r|\n/', "\r\n", $text)),
         );
+    }
+
+    /**
+     * quoted_printable_encode() leaves a space at the very end of its input
+     * as it is; RFC 2045 §6.7 rule 3 forbids white space at the end of an
+     * encoded line, so that space is written =20, after a soft line break
+     * when the line would pass 76 characters.
+     */
+    private static function quotedPrintable(string $text): string
+    {
+        $encoded = quoted_printable_encode($text);
+
+        if (!str_ends_with($encoded, ' ')) {
+            return $encoded;
+        }
+
+        $lineStart = strrpos($encoded, "\r\n");
+        $lineLength = strlen($encoded) - ($lineStart === false ? 0 : $lineStart + 2);
+
+        return substr($encoded, 0, -1) . ($lineLength + 2 > 76 ? "=\r\n=20" : '=20');
     }
 
     private static function attachment(Attachment $attachment): MimePart

@@ -1,5 +1,8 @@
 * text=auto eol=lf
 
+# Mail fixtures keep their CRLF line ends byte for byte.
+*.eml -text
+
 # Development files stay out of the dist archive (composer --prefer-dist).
 /.github                export-ignore
 /docs                   export-ignore

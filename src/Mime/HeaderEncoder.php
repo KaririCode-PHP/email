@@ -130,7 +130,9 @@ final readonly class HeaderEncoder
                 continue;
             }
 
-            if (strlen($current) + 1 + strlen($word) > self::LINE) {
+            // A word too long for a line of its own stays where it is: folding
+            // before it would leave the field name alone and gain nothing.
+            if (strlen($current) + 1 + strlen($word) > self::LINE && strlen($word) < self::LINE) {
                 $folded .= $current . "\r\n";
                 $current = ' ' . $word;
 
