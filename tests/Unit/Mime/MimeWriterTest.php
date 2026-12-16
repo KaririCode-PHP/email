@@ -25,12 +25,12 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(MimeWriter::class)]
+#[CoversClass(MimeMessage::class)]
 #[UsesClass(Address::class)]
 #[UsesClass(Attachment::class)]
 #[UsesClass(Email::class)]
 #[UsesClass(Header::class)]
 #[UsesClass(HeaderEncoder::class)]
-#[UsesClass(MimeMessage::class)]
 #[UsesClass(MimePart::class)]
 #[UsesClass(SystemClock::class)]
 #[UsesClass(Text::class)]

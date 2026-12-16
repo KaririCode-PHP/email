@@ -88,7 +88,7 @@ final class StreamConnection implements Connection
         }
 
         if (!str_ends_with($line, "\n")) {
-            throw strlen($line) >= self::MAX_LINE ? SmtpProtocolException::replyTooLong(1) : $this->failure();
+            throw strlen($line) >= self::MAX_LINE ? SmtpProtocolException::lineTooLong(self::MAX_LINE) : $this->failure();
         }
 
         return rtrim($line, "\r\n");

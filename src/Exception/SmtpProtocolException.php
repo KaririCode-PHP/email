@@ -44,9 +44,14 @@ final class SmtpProtocolException extends ProtocolException implements MailExcep
         return new self(MailCode::MalformedReply, 'The server sent a reply line that is not a code from 200 to 599 followed by a space, a hyphen or the end of the line (RFC 5321 §4.2).');
     }
 
-    public static function replyTooLong(int $limit): self
+    public static function tooManyLines(int $limit): self
     {
-        return new self(MailCode::ReplyTooLong, "The server sent a reply longer than {$limit} lines or a line longer than the client reads.");
+        return new self(MailCode::ReplyTooLong, "The server sent a reply of more than {$limit} lines.");
+    }
+
+    public static function lineTooLong(int $limit): self
+    {
+        return new self(MailCode::ReplyTooLong, "The server sent a reply line longer than {$limit} bytes.");
     }
 
     public static function inconsistentReply(): self

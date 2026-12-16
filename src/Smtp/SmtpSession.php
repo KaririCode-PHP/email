@@ -217,7 +217,7 @@ final readonly class SmtpSession
 
         do {
             if (count($lines) === self::MAX_REPLY_LINES) {
-                throw SmtpProtocolException::replyTooLong(self::MAX_REPLY_LINES);
+                throw SmtpProtocolException::tooManyLines(self::MAX_REPLY_LINES);
             }
 
             if (preg_match('/\A([2-5]\d\d)(?:([ -])(.*))?\z/s', $this->connection->readLine(), $match) !== 1) {
