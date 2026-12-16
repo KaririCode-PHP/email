@@ -12,7 +12,7 @@ use Override;
 /**
  * A Connection over a PHP stream socket. Reads and writes honour the
  * timeout set on the stream; a read that waits longer, or a write that
- * stalls, ends in SmtpTimeoutException, and a closed socket in
+ * stalls, ends in SmtpTimeoutException, and a socket closed by either side in
  * ConnectionFailedException. PHP's own warnings about the socket are kept
  * out of the application's error handler: the exceptions say what failed.
  *
@@ -52,6 +52,7 @@ final class StreamConnection implements Connection
     #[Override]
     public function write(string $data): void
     {
+        $this->ensureOpen();
         $length = strlen($data);
         $written = 0;
 
@@ -75,6 +76,7 @@ final class StreamConnection implements Connection
     #[Override]
     public function readLine(): string
     {
+        $this->ensureOpen();
         set_error_handler(static fn(): bool => true);
 
         try {
@@ -97,6 +99,7 @@ final class StreamConnection implements Connection
     #[Override]
     public function startTls(): void
     {
+        $this->ensureOpen();
         set_error_handler(static fn(): bool => true);
 
         try {
@@ -120,9 +123,17 @@ final class StreamConnection implements Connection
         }
     }
 
+    /** @throws ConnectionFailedException when the connection was closed */
+    private function ensureOpen(): void
+    {
+        if ($this->closed) {
+            throw ConnectionFailedException::connectionLost();
+        }
+    }
+
     private function failure(): ConnectionFailedException|SmtpTimeoutException
     {
-        return !$this->closed && stream_get_meta_data($this->stream)['timed_out']
+        return stream_get_meta_data($this->stream)['timed_out']
             ? SmtpTimeoutException::after($this->timeout)
             : ConnectionFailedException::connectionLost();
     }

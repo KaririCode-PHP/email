@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Tests\Unit\Smtp;
 
+use Exception;
 use KaririCode\Email\Address;
 use KaririCode\Email\Exception\AuthenticationFailedException;
 use KaririCode\Email\Exception\ConnectionFailedException;
@@ -345,7 +346,7 @@ final class SmtpSessionTest extends TestCase
         self::session($connection)->deliver(new Address('a@example.org'), [new Address('b@example.org')], "x\r\n", self::capabilities());
     }
 
-    /** @return iterable<string, array{list<string>, Throwable}> */
+    /** @return iterable<string, array{list<string>, Exception}> */
     public static function refusalsWhileDelivering(): iterable
     {
         yield 'MAIL for good' => [['550 5.7.1 Sender denied'], DeliveryRejectedException::byReply('MAIL', new SmtpReply(550, ['5.7.1 Sender denied']))];
@@ -360,7 +361,7 @@ final class SmtpSessionTest extends TestCase
     /** @param list<string> $replies */
     #[Test]
     #[DataProvider('refusalsWhileDelivering')]
-    public function aRefusalWhileDeliveringNamesTheCommand(array $replies, Throwable $expected): void
+    public function aRefusalWhileDeliveringNamesTheCommand(array $replies, Exception $expected): void
     {
         $this->expectExceptionObject($expected);
 

@@ -76,8 +76,8 @@ final class CapabilitiesTest extends TestCase
         self::assertFalse(self::ehlo('mx', 'PIPELINING')->has('SIZE'));
     }
 
-    private static function ehlo(string ...$lines): Capabilities
+    private static function ehlo(string $greeting, string ...$keywords): Capabilities
     {
-        return Capabilities::fromEhlo(new SmtpReply(250, array_values($lines)));
+        return Capabilities::fromEhlo(new SmtpReply(250, [$greeting, ...array_values($keywords)]));
     }
 }
