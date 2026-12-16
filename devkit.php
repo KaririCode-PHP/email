@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // KaririCode Devkit (kcode) installs the toolchain into .kcode/ and runs it
-// with the configs committed at the root (ADR-004). Versions are exact, so
+// with the configs committed at the root (CONTRIBUTING.md). Versions are exact, so
 // every run uses the toolchain the gates were last verified with (§32). The
 // profile is explicit: since Devkit 1.4.0 the kariricode profile follows
 // from the package name only as a compatibility bridge.
@@ -19,7 +19,7 @@ return [
         'tomasvotruba/cognitive-complexity' => '1.2.0',
     ],
     // kcode assure runs the gates of `composer check` as one decision:
-    // `fast` while working, `standard` before a push (ADR-004).
+    // `fast` while working, `standard` before a push.
     'assurance' => [
         'profiles' => [
             'fast' => [

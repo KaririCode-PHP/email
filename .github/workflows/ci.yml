@@ -1,5 +1,5 @@
 # KaririCode Specification 4.6.0 gates (§29.1, §32) through KaririCode Devkit
-# with the root configs (ADR-004). Actions are pinned by commit SHA, with the
+# with the root configs (CONTRIBUTING.md). Actions are pinned by commit SHA, with the
 # release they resolve to in a comment; kcode is pinned by version and
 # SHA-256, and devkit.lock pins the tools it installs.
 name: CI

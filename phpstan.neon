@@ -9,7 +9,7 @@ parameters:
     paths:
         - src
         - tests
-    # kcode installs PHPUnit into .kcode/ for the tests (ADR-004).
+    # kcode installs PHPUnit into .kcode/ for the tests (CONTRIBUTING.md).
     scanDirectories:
         - .kcode/vendor/phpunit/phpunit/src
     treatPhpDocTypesAsCertain: false
