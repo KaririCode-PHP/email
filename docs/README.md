@@ -4,7 +4,7 @@ Where each decision about `kariricode/email` 1.0.0 is written down, and how to v
 
 ## Architecture
 
-```
+```text
    application
        │ new Email(...)->withTo(...)->withText(...)        Address · Header · Attachment
        ▼                                                   checked when built          ADR-001
@@ -55,7 +55,7 @@ Where each decision about `kariricode/email` 1.0.0 is written down, and how to v
 
 ## Layout
 
-```
+```text
 kariricode-email/
 ├── src/
 │   ├── Email.php, Address.php, Header.php, Attachment.php, SentMessage.php, Text.php

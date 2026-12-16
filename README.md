@@ -311,7 +311,7 @@ package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 
 ## Ecosystem
 
-```
+```text
 application ── Email ─▶ Transport::send()
                           ├─ SmtpTransport ─▶ MimeWriter ─▶ SmtpSession ─▶ StreamConnector ─▶ SMTP server
                           ├─ FailoverTransport ─▶ [SmtpTransport, SmtpTransport, …]

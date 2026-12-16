@@ -25,6 +25,7 @@ dependencies. The component version is the first release (1.0.0).
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors; types inferred for 100% of the code | pass |
 | Complexity | `composer complexity` | §13 budgets | 170 methods within the §13 budgets of the Specification 4.6.0; 0 accepted breaches | pass |
 | Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 38 file(s), 0 finding(s), 0 accepted by the baseline | pass |
+| Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number | not applicable |
 | Tests | `composer test` | every suite passes; failOn* set | 448 tests, 1572 assertions (unit, integration, conformance) | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | 981 mutants, 977 killed, 4 escaped; MSI 99%, mutation code coverage 100% | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory in the runtime or the toolchain; secret-scan: 0 finding(s); self-test ok | pass |
