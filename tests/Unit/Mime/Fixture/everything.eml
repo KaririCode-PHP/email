@@ -1,0 +1,50 @@
+Date: Wed, 16 Dec 2026 09:30:00 -0300
+Message-ID: <16c72e0c2e0b78157e3a116d86d90461@example.org>
+From: Loja Exemplo <noreply@example.org>
+Reply-To: Suporte <suporte@example.org>
+To: Ana Souza <ana@example.net>, "Souza, Bia \"B\"" <bia@example.net>
+Cc: caio@example.net
+Subject: =?UTF-8?B?UGVkaWRvIG7CuiA0MiBjb25maXJtYWRvIOKAlCBvYnJpZ2FkbyBwZWxh?=
+ =?UTF-8?B?IGNvbXByYSwgdm9sdGUgc2VtcHJlIQ==?=
+MIME-Version: 1.0
+X-Campaign: inverno
+X-Note: =?UTF-8?B?QcOnw6Nv?=
+Content-Type: multipart/mixed; boundary="=_b2dd655a855421b88700e6eb"
+
+--=_b2dd655a855421b88700e6eb
+Content-Type: multipart/related; boundary="=_645eece27fdce6fd38527901"
+
+--=_645eece27fdce6fd38527901
+Content-Type: multipart/alternative; boundary="=_a199e439325317aea160b303"
+
+--=_a199e439325317aea160b303
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Ol=C3=A1, Ana.
+.Seu pedido foi enviado.
+From here on
+fim=20
+--=_a199e439325317aea160b303
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Ol=C3=A1, Ana.</p><img src=3D"cid:logo@example.org">
+--=_a199e439325317aea160b303--
+--=_645eece27fdce6fd38527901
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: inline
+Content-ID: <logo@example.org>
+
+iVBORw0K
+--=_645eece27fdce6fd38527901--
+--=_b2dd655a855421b88700e6eb
+Content-Type: application/pdf; name*=UTF-8''nota%20fiscal%20n%C2%BA%2042.pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename*=UTF-8''nota%20fiscal%20n%C2%BA%2042.pdf
+
+QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB
+QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQQ==
+--=_b2dd655a855421b88700e6eb--
