@@ -69,7 +69,7 @@ final readonly class SmtpSession
                 throw ConnectionFailedException::startTlsUnavailable();
             }
 
-            $this->expect('STARTTLS', 220, 'STARTTLS');
+            $this->expect(line: 'STARTTLS', code: 220, command: 'STARTTLS');
             $this->connection->startTls();
             $capabilities = $this->ehlo();
         }
@@ -95,10 +95,10 @@ final readonly class SmtpSession
         $limit = $capabilities->sizeLimit();
 
         if ($limit !== null && strlen($raw) > $limit) {
-            throw InvalidMessageException::tooLarge(strlen($raw), $limit, 'the server');
+            throw InvalidMessageException::tooLarge(bytes: strlen($raw), limit: $limit, limitOf: 'the server');
         }
 
-        $this->expect('MAIL FROM:<' . $sender->address . '>' . ($limit === null ? '' : ' SIZE=' . strlen($raw)), 250, 'MAIL');
+        $this->expect(line: 'MAIL FROM:<' . $sender->address . '>' . ($limit === null ? '' : ' SIZE=' . strlen($raw)), code: 250, command: 'MAIL');
 
         foreach ($recipients as $index => $recipient) {
             $reply = $this->command('RCPT TO:<' . $recipient->address . '>');
@@ -106,11 +106,11 @@ final readonly class SmtpSession
             if ($reply->code !== 250 && $reply->code !== 251) {
                 $this->reset();
 
-                throw $reply->isTransient() ? DeliveryDeferredException::byReply('RCPT', $reply) : DeliveryRejectedException::recipient($index + 1, count($recipients), $reply);
+                throw $reply->isTransient() ? DeliveryDeferredException::byReply('RCPT', $reply) : DeliveryRejectedException::recipient(position: $index + 1, count: count($recipients), reply: $reply);
             }
         }
 
-        $this->expect('DATA', 354, 'DATA');
+        $this->expect(line: 'DATA', code: 354, command: 'DATA');
         $this->connection->write((string) preg_replace('/^\./m', '..', $raw) . (str_ends_with($raw, "\r\n") ? '' : "\r\n") . ".\r\n");
 
         return $this->finish();
@@ -158,7 +158,7 @@ final readonly class SmtpSession
     /** @throws ConnectionFailedException|SmtpTimeoutException|SmtpProtocolException|DeliveryDeferredException|DeliveryRejectedException */
     private function ehlo(): Capabilities
     {
-        return Capabilities::fromEhlo($this->expect('EHLO ' . $this->settings->localDomain, 250, 'EHLO'));
+        return Capabilities::fromEhlo($this->expect(line: 'EHLO ' . $this->settings->localDomain, code: 250, command: 'EHLO'));
     }
 
     /** @throws ConnectionFailedException|SmtpTimeoutException|SmtpProtocolException|DeliveryDeferredException|DeliveryRejectedException */

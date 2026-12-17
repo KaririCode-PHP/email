@@ -52,7 +52,7 @@ final readonly class SmtpCredentials
     {
         self::check($username, $password);
 
-        return new self($username, new SensitiveParameterValue($password), false);
+        return new self(username: $username, secret: new SensitiveParameterValue($password), token: false);
     }
 
     /**
@@ -64,7 +64,7 @@ final readonly class SmtpCredentials
     {
         self::check($username, $accessToken);
 
-        return new self($username, new SensitiveParameterValue($accessToken), true);
+        return new self(username: $username, secret: new SensitiveParameterValue($accessToken), token: true);
     }
 
     /**

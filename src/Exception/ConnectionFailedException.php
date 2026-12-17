@@ -59,7 +59,7 @@ final class ConnectionFailedException extends RuntimeException implements MailEx
 
     public static function greetingRefused(SmtpReply $reply): self
     {
-        return new self(MailCode::GreetingRefused, 'The server refused the session with ' . $reply->summary() . '.', $reply);
+        return new self(code: MailCode::GreetingRefused, message: 'The server refused the session with ' . $reply->summary() . '.', reply: $reply);
     }
 
     public static function connectionLost(): self

@@ -75,19 +75,19 @@ final readonly class SmtpSettings
     /** Message submission on port 587, upgraded with STARTTLS before the credentials are sent. */
     public static function submission(string $host, SmtpCredentials $credentials, int $port = 587): self
     {
-        return new self($host, $port, Encryption::StartTls, $credentials);
+        return new self(host: $host, port: $port, encryption: Encryption::StartTls, credentials: $credentials);
     }
 
     /** Message submission on port 465, with TLS from the first byte. */
     public static function implicitTls(string $host, SmtpCredentials $credentials, int $port = 465): self
     {
-        return new self($host, $port, Encryption::Implicit, $credentials);
+        return new self(host: $host, port: $port, encryption: Encryption::Implicit, credentials: $credentials);
     }
 
     /** A server without TLS and without credentials, such as a local relay or a test catcher. */
     public static function unencrypted(string $host = '127.0.0.1', int $port = 25): self
     {
-        return new self($host, $port, Encryption::None);
+        return new self(host: $host, port: $port, encryption: Encryption::None);
     }
 
     /** Whether the host is this machine: localhost, 127.0.0.0/8 or ::1. */

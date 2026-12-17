@@ -42,11 +42,11 @@ final class DeliveryRejectedException extends ValidationException implements Mai
 
     public static function byReply(string $command, SmtpReply $reply): self
     {
-        return new self("The server rejected {$command} with " . $reply->summary() . '.', $command, $reply);
+        return new self(message: "The server rejected {$command} with " . $reply->summary() . '.', command: $command, reply: $reply);
     }
 
     public static function recipient(int $position, int $count, SmtpReply $reply): self
     {
-        return new self("The server rejected recipient {$position} of {$count} with " . $reply->summary() . '.', 'RCPT', $reply);
+        return new self(message: "The server rejected recipient {$position} of {$count} with " . $reply->summary() . '.', command: 'RCPT', reply: $reply);
     }
 }

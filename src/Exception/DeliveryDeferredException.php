@@ -41,6 +41,6 @@ final class DeliveryDeferredException extends RuntimeException implements MailEx
 
     public static function byReply(string $command, SmtpReply $reply): self
     {
-        return new self("The server deferred {$command} with " . $reply->summary() . ': try again later.', $command, $reply);
+        return new self(message: "The server deferred {$command} with " . $reply->summary() . ': try again later.', command: $command, reply: $reply);
     }
 }

@@ -54,6 +54,6 @@ final class InMemoryTransport implements Transport
         $this->emails[] = $email;
         $this->messages[] = $message;
 
-        return new SentMessage($message->messageId, $email->sender(), $email->recipients(), strlen($message->raw));
+        return new SentMessage(messageId: $message->messageId, sender: $email->sender(), recipients: $email->recipients(), bytes: strlen($message->raw));
     }
 }

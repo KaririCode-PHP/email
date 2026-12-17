@@ -133,11 +133,11 @@ final readonly class MimeWriter
         $files = array_filter($email->attachments, static fn(Attachment $attachment): bool => !$attachment->isInline());
 
         if ($inline !== []) {
-            $content = MimePart::multipart('related', $this->boundary(), [$content, ...array_map(self::attachment(...), $inline)]);
+            $content = MimePart::multipart(subtype: 'related', boundary: $this->boundary(), parts: [$content, ...array_map(self::attachment(...), $inline)]);
         }
 
         if ($files !== []) {
-            $content = MimePart::multipart('mixed', $this->boundary(), [$content, ...array_map(self::attachment(...), $files)]);
+            $content = MimePart::multipart(subtype: 'mixed', boundary: $this->boundary(), parts: [$content, ...array_map(self::attachment(...), $files)]);
         }
 
         return $content;
@@ -153,7 +153,7 @@ final readonly class MimeWriter
             return self::text($html, 'html');
         }
 
-        return MimePart::multipart('alternative', $this->boundary(), [self::text($text, 'plain'), self::text($html, 'html')]);
+        return MimePart::multipart(subtype: 'alternative', boundary: $this->boundary(), parts: [self::text($text, 'plain'), self::text($html, 'html')]);
     }
 
     private function boundary(): string
@@ -164,7 +164,7 @@ final readonly class MimeWriter
     private function checkSize(int $bytes): void
     {
         if ($bytes > $this->maxBytes) {
-            throw InvalidMessageException::tooLarge($bytes, $this->maxBytes, 'the writer');
+            throw InvalidMessageException::tooLarge(bytes: $bytes, limit: $this->maxBytes, limitOf: 'the writer');
         }
     }
 
