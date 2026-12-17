@@ -1,8 +1,8 @@
 # QD-V460-COMPLIANCE: kariricode/email
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs: the CI run of `main` at `7dea11316cb1fd995fcd2a51aa6f862e316f7542`
-(2026-12-16), [run 49961040839](https://github.com/KaririCode-PHP/email/actions/runs/49961040839), on PHP 8.4.28 with KaririCode Devkit
+measured runs: the CI run of `main` at `a6704494ab153aee927bdd8b0480731e5812032e`
+(2026-12-17), [run 49969074901](https://github.com/KaririCode-PHP/email/actions/runs/49969074901), on PHP 8.4.28 with KaririCode Devkit
 1.8.0 (`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
 tools locked in `devkit.lock`. The component version is 2.0.0, released
@@ -20,7 +20,7 @@ from this revision.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 170 methods within the §13 budgets of the Specification 4.6.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 38 file(s) in 53 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 38 file(s) in 32 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number | not applicable |
 | Tests | `composer test` | every suite passes; failOn* set | 448 tests, 1572 assertions (unit, integration, conformance) | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 99%, mutation code coverage 100%, 4 escaped | pass |
@@ -63,7 +63,7 @@ in their own code.
 ## Reproduction
 
 CI repeats every row above on each push to `main` and on pull requests
-([run 49961040839](https://github.com/KaririCode-PHP/email/actions/runs/49961040839)).
+([run 49969074901](https://github.com/KaririCode-PHP/email/actions/runs/49969074901)).
 
 ## Not automated
 
