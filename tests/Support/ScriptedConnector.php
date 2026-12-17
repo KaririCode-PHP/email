@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Tests\Support;
 
-use KaririCode\Email\Smtp\Connection;
-use KaririCode\Email\Smtp\Connector;
-use KaririCode\Email\Smtp\SmtpSettings;
+use KaririCode\Email\Core\Smtp\Connection;
+use KaririCode\Email\Core\Smtp\Connector;
+use KaririCode\Email\Core\Smtp\SmtpSettings;
 use Override;
 use Throwable;
 

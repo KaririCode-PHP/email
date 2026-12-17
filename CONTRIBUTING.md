@@ -23,7 +23,7 @@ kcode assure --profile=fast   # while working: style, analysis, complexity, loop
 - **TLS.** No option may turn off the verification of a certificate or a host name, or let a STARTTLS setting go on in plain text (ADR-003).
 - **Exceptions.** Thrown only through named constructors, with a code of `MailCode`; a new code takes the next free number of its range (ADR-006). A message never carries an address, a header value, a secret or the text of a server's reply.
 - **Complexity.** Cyclomatic ≤ 10, cognitive ≤ 15, nesting ≤ 3, parameters ≤ 4 (§13). `tools/complexity-baseline.json` lists accepted breaches with their reasons; it may only shrink.
-- **Tests.** Every bug fix ships with a test that fails without it. `tests/Unit/Mime/Fixture/*.eml` hold the bytes the writer produces for fixed seeds; Git keeps their CRLF line ends (`.gitattributes`).
+- **Tests.** Every bug fix ships with a test that fails without it. `tests/Unit/Core/Mime/Fixture/*.eml` hold the bytes the writer produces for fixed seeds; Git keeps their CRLF line ends (`.gitattributes`).
 
 ## Decisions and releases
 

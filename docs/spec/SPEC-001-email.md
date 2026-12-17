@@ -1,4 +1,4 @@
-# SPEC-001 — kariricode/email 1.0.0
+# SPEC-001 — kariricode/email 2.0.0
 
 **Status:** Accepted
 **Date:** 2026-12-16
@@ -23,26 +23,26 @@ sign, or speak the HTTP APIs of providers (ADR-005).
 | `Attachment` | `@api` | a file or an inline part, with its content |
 | `SentMessage` | `@api` | what a send returns: Message-ID, envelope, size |
 | `Text` | `@internal` | the text rules the model shares |
-| `Mime\MimeWriter` | `@api` | an `Email` to the bytes a server receives |
-| `Mime\MimeMessage` | `@api` | the Message-ID and the bytes the writer produced |
-| `Mime\HeaderEncoder` | `@internal` | encoded words, parameters, folding |
-| `Mime\MimePart` | `@internal` | one entity: headers and a body, or parts between boundaries |
-| `Mime\SystemClock` | `@internal` | the PSR-20 clock the writer uses by default |
-| `Smtp\SmtpTransport` | `@api` | a transport over SMTP |
-| `Smtp\SmtpSettings` | `@api` | host, port, encryption, credentials, timeout, local domain, CA file |
-| `Smtp\SmtpCredentials` | `@api` | a username with a password or an OAuth 2.0 token |
-| `Smtp\SmtpReply` | `@api` | a reply: its code and its lines |
-| `Smtp\Encryption` | `@api` | StartTls, Implicit, None |
-| `Smtp\AuthMechanism` | `@api` | PLAIN, LOGIN, XOAUTH2 |
-| `Smtp\Connector` | `@api` | opens a connection for a set of settings |
-| `Smtp\Connection` | `@api` | write, read a line, start TLS, close |
-| `Smtp\StreamConnector` | `@api` | the connector over PHP stream sockets |
-| `Smtp\StreamConnection` | `@internal` | the connection it opens |
-| `Smtp\SmtpSession` | `@internal` | the dialog of one connection |
-| `Smtp\Capabilities` | `@internal` | the keywords of an EHLO reply |
-| `Transport\Transport` | `@api` | `send(Email): SentMessage` |
-| `Transport\FailoverTransport` | `@api` | tries transports in order |
-| `Transport\InMemoryTransport` | `@api` | keeps what it sends, for tests |
+| `Core\Mime\MimeWriter` | `@api` | an `Email` to the bytes a server receives |
+| `Core\Mime\MimeMessage` | `@api` | the Message-ID and the bytes the writer produced |
+| `Core\Mime\HeaderEncoder` | `@internal` | encoded words, parameters, folding |
+| `Core\Mime\MimePart` | `@internal` | one entity: headers and a body, or parts between boundaries |
+| `Core\Mime\SystemClock` | `@internal` | the PSR-20 clock the writer uses by default |
+| `Core\Smtp\SmtpTransport` | `@api` | a transport over SMTP |
+| `Core\Smtp\SmtpSettings` | `@api` | host, port, encryption, credentials, timeout, local domain, CA file |
+| `Core\Smtp\SmtpCredentials` | `@api` | a username with a password or an OAuth 2.0 token |
+| `Core\Smtp\SmtpReply` | `@api` | a reply: its code and its lines |
+| `Core\Smtp\Encryption` | `@api` | StartTls, Implicit, None |
+| `Core\Smtp\AuthMechanism` | `@api` | PLAIN, LOGIN, XOAUTH2 |
+| `Core\Smtp\Connector` | `@api` | opens a connection for a set of settings |
+| `Core\Smtp\Connection` | `@api` | write, read a line, start TLS, close |
+| `Core\Smtp\StreamConnector` | `@api` | the connector over PHP stream sockets |
+| `Core\Smtp\StreamConnection` | `@internal` | the connection it opens |
+| `Core\Smtp\SmtpSession` | `@internal` | the dialog of one connection |
+| `Core\Smtp\Capabilities` | `@internal` | the keywords of an EHLO reply |
+| `Core\Transport\Transport` | `@api` | `send(Email): SentMessage` |
+| `Core\Transport\FailoverTransport` | `@api` | tries transports in order |
+| `Core\Transport\InMemoryTransport` | `@api` | keeps what it sends, for tests |
 | `Exception\MailCode` | `@api` | the codes 3900–3999 |
 | `Exception\MailException` | `@api` | the marker every exception implements |
 | ten exceptions in `Exception\` | `@api` | §7 |

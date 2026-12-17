@@ -6,6 +6,35 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-12-16
+
+The folders of `src/` follow the project structure of the KaririCode
+Specification (§31). No behaviour changes: the moved classes keep their
+names and their code, and only their namespaces change.
+
+### Changed
+
+- **Breaking:** only the roles of §31 stay at the top of `src/`
+  (`Contract`, `ValueObject`, `Core`, `Configuration`, `Exception`,
+  `Event`, `Integration`, `Provider`, plus `Enum` and `Attribute`); the
+  folders of the domain move under `Core/`. Update the imports:
+
+  | 1.x | 2.0 |
+  |---|---|
+  | `KaririCode\Email\Mime\` | `KaririCode\Email\Core\Mime\` |
+  | `KaririCode\Email\Smtp\` | `KaririCode\Email\Core\Smtp\` |
+  | `KaririCode\Email\Transport\` | `KaririCode\Email\Core\Transport\` |
+
+- The tests mirror the new folders.
+- The lock moves to kariricode/exception 2.1.10.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps the folders of
+  `src/` and `tests/` to §31 on every run; the §30 rule moves out of
+  `SpecConformanceTest` into `NamedArgumentsTest.php`, where every package
+  keeps it.
+
 ## [1.0.1] — 2026-12-16
 
 ### Fixed
@@ -43,6 +72,7 @@ First release.
 - ADR-001 to ADR-006, SPEC-001, the documentation index, the quality record
   QD-V460-COMPLIANCE, SECURITY.md with the threat model and the ASVS map.
 
-[Unreleased]: https://github.com/KaririCode-PHP/email/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/KaririCode-PHP/email/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/KaririCode-PHP/email/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/KaririCode-PHP/email/releases/tag/v1.0.1
 [1.0.0]: https://github.com/KaririCode-PHP/email/releases/tag/v1.0.0

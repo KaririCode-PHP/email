@@ -1,6 +1,6 @@
 # KaririCode\Email — Documentation
 
-Where each decision about `kariricode/email` 1.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
+Where each decision about `kariricode/email` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
 
 ## Architecture
 
@@ -50,7 +50,7 @@ Where each decision about `kariricode/email` 1.0.0 is written down, and how to v
 | P1 Immutable State | met | the message, the settings, the writer and the transports are `final readonly`; `StreamConnection` holds an open socket and `InMemoryTransport` the outbox of a test, the two exceptions SpecConformanceTest allows |
 | P2 Reactive Flow | level 2 | not in this package: a send is one blocking exchange; a queue around `Transport` makes it asynchronous |
 | P3 Adaptive Context | level 2 | not in this package |
-| P4 Protocol Agnosticism | met | the message and the writer know no transport; SMTP lives under `src/Smtp` behind `Transport`, and another protocol, such as an HTTP mail API, implements the same interface |
+| P4 Protocol Agnosticism | met | the message and the writer know no transport; SMTP lives under `src/Core/Smtp` behind `Transport`, and another protocol, such as an HTTP mail API, implements the same interface |
 | P5 Continuous Observability | not applicable | recommended at level 1; the package exports no telemetry, but every failure carries a code and the server's reply, and `SentMessage` returns the Message-ID and the size for the application to record |
 
 ## Layout
@@ -60,9 +60,10 @@ kariricode-email/
 ├── src/
 │   ├── Email.php, Address.php, Header.php, Attachment.php, SentMessage.php, Text.php
 │   ├── Exception/        MailCode, MailException and ten exceptions
-│   ├── Mime/             MimeWriter, MimeMessage, HeaderEncoder, MimePart, SystemClock
-│   ├── Smtp/             SmtpTransport, SmtpSettings, SmtpCredentials, SmtpSession, the stream connector
-│   └── Transport/        Transport, FailoverTransport, InMemoryTransport
+│   └── Core/
+│       ├── Mime/         MimeWriter, MimeMessage, HeaderEncoder, MimePart, SystemClock
+│       ├── Smtp/         SmtpTransport, SmtpSettings, SmtpCredentials, SmtpSession, the stream connector
+│       └── Transport/    Transport, FailoverTransport, InMemoryTransport
 ├── tests/
 │   ├── Unit/             one test class per part; the SMTP session against scripted replies
 │   ├── Integration/      the transport against a PHP SMTP server in a child process: plain, STARTTLS, implicit TLS
