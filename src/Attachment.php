@@ -64,7 +64,7 @@ final readonly class Attachment
         self::checkFilename($filename);
         self::checkContentType($contentType);
 
-        return new self($content, $filename, strtolower($contentType), null);
+        return new self(content: $content, filename: $filename, contentType: strtolower($contentType), contentId: null);
     }
 
     /**
@@ -84,7 +84,7 @@ final readonly class Attachment
 
         self::checkContentType($contentType);
 
-        return new self($content, $filename, strtolower($contentType), $contentId);
+        return new self(content: $content, filename: $filename, contentType: strtolower($contentType), contentId: $contentId);
     }
 
     /** Whether the part shows in place in the HTML body rather than in the list of attachments. */

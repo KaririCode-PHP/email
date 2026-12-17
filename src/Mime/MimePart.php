@@ -43,13 +43,13 @@ final readonly class MimePart
     /** @param list<string> $headers */
     public static function leaf(array $headers, string $body): self
     {
-        return new self($headers, $body, [], '');
+        return new self(headers: $headers, body: $body, parts: [], boundary: '');
     }
 
     /** @param list<MimePart> $parts */
     public static function multipart(string $subtype, string $boundary, array $parts): self
     {
-        return new self(["Content-Type: multipart/{$subtype}; boundary=\"{$boundary}\""], '', $parts, $boundary);
+        return new self(headers: ["Content-Type: multipart/{$subtype}; boundary=\"{$boundary}\""], body: '', parts: $parts, boundary: $boundary);
     }
 
     /** The entity: its header lines, an empty line, then the body or the parts between boundaries. */

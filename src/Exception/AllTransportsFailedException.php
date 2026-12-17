@@ -38,6 +38,6 @@ final class AllTransportsFailedException extends RuntimeException implements Mai
 
     public static function after(int $attempts, ?Throwable $last): self
     {
-        return new self("All {$attempts} transports failed; the last failure is chained.", $attempts, $last);
+        return new self(message: "All {$attempts} transports failed; the last failure is chained.", attempts: $attempts, previous: $last);
     }
 }

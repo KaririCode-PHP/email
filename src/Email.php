@@ -83,61 +83,61 @@ final readonly class Email
     /** @throws InvalidMessageException when the subject breaks the rules above */
     public function withSubject(string $subject): self
     {
-        return new self($this->from, $subject, $this->to, $this->cc, $this->bcc, $this->replyTo, $this->text, $this->html, $this->attachments, $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $subject, to: $this->to, cc: $this->cc, bcc: $this->bcc, replyTo: $this->replyTo, text: $this->text, html: $this->html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** Adds To recipients after those already there. */
     public function withTo(Address ...$addresses): self
     {
-        return new self($this->from, $this->subject, [...$this->to, ...array_values($addresses)], $this->cc, $this->bcc, $this->replyTo, $this->text, $this->html, $this->attachments, $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: [...$this->to, ...array_values($addresses)], cc: $this->cc, bcc: $this->bcc, replyTo: $this->replyTo, text: $this->text, html: $this->html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** Adds Cc recipients after those already there. */
     public function withCc(Address ...$addresses): self
     {
-        return new self($this->from, $this->subject, $this->to, [...$this->cc, ...array_values($addresses)], $this->bcc, $this->replyTo, $this->text, $this->html, $this->attachments, $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: [...$this->cc, ...array_values($addresses)], bcc: $this->bcc, replyTo: $this->replyTo, text: $this->text, html: $this->html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** Adds Bcc recipients, which only the envelope carries. */
     public function withBcc(Address ...$addresses): self
     {
-        return new self($this->from, $this->subject, $this->to, $this->cc, [...$this->bcc, ...array_values($addresses)], $this->replyTo, $this->text, $this->html, $this->attachments, $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: $this->cc, bcc: [...$this->bcc, ...array_values($addresses)], replyTo: $this->replyTo, text: $this->text, html: $this->html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** Adds Reply-To addresses after those already there. */
     public function withReplyTo(Address ...$addresses): self
     {
-        return new self($this->from, $this->subject, $this->to, $this->cc, $this->bcc, [...$this->replyTo, ...array_values($addresses)], $this->text, $this->html, $this->attachments, $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: $this->cc, bcc: $this->bcc, replyTo: [...$this->replyTo, ...array_values($addresses)], text: $this->text, html: $this->html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** @throws InvalidMessageException when the text is not valid UTF-8 */
     public function withText(string $text): self
     {
-        return new self($this->from, $this->subject, $this->to, $this->cc, $this->bcc, $this->replyTo, $text, $this->html, $this->attachments, $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: $this->cc, bcc: $this->bcc, replyTo: $this->replyTo, text: $text, html: $this->html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** @throws InvalidMessageException when the HTML is not valid UTF-8 */
     public function withHtml(string $html): self
     {
-        return new self($this->from, $this->subject, $this->to, $this->cc, $this->bcc, $this->replyTo, $this->text, $html, $this->attachments, $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: $this->cc, bcc: $this->bcc, replyTo: $this->replyTo, text: $this->text, html: $html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** @throws InvalidMessageException when an inline part repeats a content id */
     public function withAttachment(Attachment ...$attachments): self
     {
-        return new self($this->from, $this->subject, $this->to, $this->cc, $this->bcc, $this->replyTo, $this->text, $this->html, [...$this->attachments, ...array_values($attachments)], $this->headers, $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: $this->cc, bcc: $this->bcc, replyTo: $this->replyTo, text: $this->text, html: $this->html, attachments: [...$this->attachments, ...array_values($attachments)], headers: $this->headers, envelopeSender: $this->envelopeSender);
     }
 
     /** @throws InvalidMessageException when the name or the value breaks the rules of Header */
     public function withHeader(string $name, string $value): self
     {
-        return new self($this->from, $this->subject, $this->to, $this->cc, $this->bcc, $this->replyTo, $this->text, $this->html, $this->attachments, [...$this->headers, new Header($name, $value)], $this->envelopeSender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: $this->cc, bcc: $this->bcc, replyTo: $this->replyTo, text: $this->text, html: $this->html, attachments: $this->attachments, headers: [...$this->headers, new Header($name, $value)], envelopeSender: $this->envelopeSender);
     }
 
     /** Sets where bounces go, apart from From (the MAIL FROM of the envelope). */
     public function withEnvelopeSender(Address $sender): self
     {
-        return new self($this->from, $this->subject, $this->to, $this->cc, $this->bcc, $this->replyTo, $this->text, $this->html, $this->attachments, $this->headers, $sender);
+        return new self(from: $this->from, subject: $this->subject, to: $this->to, cc: $this->cc, bcc: $this->bcc, replyTo: $this->replyTo, text: $this->text, html: $this->html, attachments: $this->attachments, headers: $this->headers, envelopeSender: $sender);
     }
 
     /** The envelope sender: where the server sends bounces. */

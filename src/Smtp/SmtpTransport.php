@@ -65,12 +65,12 @@ final readonly class SmtpTransport implements Transport
 
         try {
             $session = new SmtpSession($connection, $this->settings);
-            $session->deliver($email->sender(), $recipients, $message->raw, $session->open());
+            $session->deliver(sender: $email->sender(), recipients: $recipients, raw: $message->raw, capabilities: $session->open());
             $session->quit();
         } finally {
             $connection->close();
         }
 
-        return new SentMessage($message->messageId, $email->sender(), $recipients, strlen($message->raw));
+        return new SentMessage(messageId: $message->messageId, sender: $email->sender(), recipients: $recipients, bytes: strlen($message->raw));
     }
 }

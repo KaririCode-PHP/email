@@ -6,6 +6,18 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-16
+
+### Fixed
+
+- Every method call, static call and `new` with three or more arguments
+  names them, as Specification 4.6.0 §30 asks: 37 calls in the message and
+  its attachments, the MIME writer, the SMTP session, settings and
+  transport, the in-memory transport and four exceptions. No behaviour
+  changes.
+- `SpecConformanceTest` checks the rule over `src/`, with the PHP parser
+  the toolchain installs.
+
 ## [1.0.0] — 2026-12-16
 
 First release.
@@ -32,4 +44,5 @@ First release.
   QD-V460-COMPLIANCE, SECURITY.md with the threat model and the ASVS map.
 
 [Unreleased]: https://github.com/KaririCode-PHP/email/compare/v1.0.0...HEAD
+[1.0.1]: https://github.com/KaririCode-PHP/email/releases/tag/v1.0.1
 [1.0.0]: https://github.com/KaririCode-PHP/email/releases/tag/v1.0.0
