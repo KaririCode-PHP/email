@@ -1,4 +1,4 @@
-# SPEC-001 — kariricode/email 1.0.0
+# SPEC-001 — kariricode/email 2.0.0
 
 **Status:** Accepted
 **Date:** 2026-12-16

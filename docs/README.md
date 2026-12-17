@@ -1,6 +1,6 @@
 # KaririCode\Email — Documentation
 
-Where each decision about `kariricode/email` 1.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
+Where each decision about `kariricode/email` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
 
 ## Architecture
 
