@@ -1,16 +1,12 @@
 # QD-V460-COMPLIANCE: kariricode/email
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs on 2026-12-16 of `main` at `016eaf8aad76edd74aaba7e91744973d38b562f2`:
-every command below ran on PHP 8.4.28 with KaririCode Devkit 1.8.0
-(`kcode.phar`, SHA-256
-`ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`), the tools
-locked in `devkit.lock` and the runtime locked in `composer.lock`
-(kariricode/exception 2.1.2, kariricode/contract 2.16.0, psr/clock 1.0.0),
-and the CI run of that revision,
-[run 49850564194](https://github.com/KaririCode-PHP/email/actions/runs/49850564194),
-passed the same gates on PHP 8.4 and the suites on PHP 8.5 with the lowest
-dependencies. The component version is the first release (1.0.0).
+measured runs: the CI run of `main` at `7dea11316cb1fd995fcd2a51aa6f862e316f7542`
+(2026-12-16), [run 49961040839](https://github.com/KaririCode-PHP/email/actions/runs/49961040839), on PHP 8.4.28 with KaririCode Devkit
+1.8.0 (`kcode.phar`, SHA-256
+`ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
+tools locked in `devkit.lock`. The component version is 2.0.0, released
+from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -20,17 +16,17 @@ dependencies. The component version is the first release (1.0.0).
 
 | Check | Command | Budget | Measured | Result |
 |---|---|---|---|---|
-| Code style | `composer cs-check` | 0 files to fix, @PER-CS3x0 | Found 0 of 70 files that can be fixed | pass |
+| Code style | `composer cs-check` | 0 files to fix, @PER-CS3x0 | Found 0 of 72 files to fix | pass |
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
-| Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors; types inferred for 100% of the code | pass |
+| Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 170 methods within the §13 budgets of the Specification 4.6.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 38 file(s), 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 38 file(s) in 53 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number | not applicable |
 | Tests | `composer test` | every suite passes; failOn* set | 448 tests, 1572 assertions (unit, integration, conformance) | pass |
-| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | 981 mutants, 977 killed, 4 escaped; MSI 99%, mutation code coverage 100% | pass |
-| Security | `composer security` | no advisory; secret scan clean | no advisory in the runtime or the toolchain; secret-scan: 0 finding(s); self-test ok | pass |
+| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 99%, mutation code coverage 100%, 4 escaped | pass |
+| Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (8 passed, 0 warning(s), 0 failed, 0 incomplete) | pass |
-| Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 7 examples: 4 passed, 0 failed, 3 illustrative not run | pass |
+| Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 7 examples: 4 passed, 0 failed, 3 illustrative not run. | pass |
 
 PHPStan and Psalm run without a baseline, the complexity baseline
 (`tools/complexity-baseline.json`) is empty, and so is the `perf:audit`
@@ -67,7 +63,7 @@ in their own code.
 ## Reproduction
 
 CI repeats every row above on each push to `main` and on pull requests
-([run 49850564194](https://github.com/KaririCode-PHP/email/actions/runs/49850564194)).
+([run 49961040839](https://github.com/KaririCode-PHP/email/actions/runs/49961040839)).
 
 ## Not automated
 
