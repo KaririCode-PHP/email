@@ -87,8 +87,8 @@ what it is given, which is what a test wants; an application sends with
 
 ```php
 use KaririCode\Email\Address;
+use KaririCode\Email\Core\Transport\InMemoryTransport;
 use KaririCode\Email\Email;
-use KaririCode\Email\Transport\InMemoryTransport;
 
 $email = new Email(new Address('orders@example.com', 'Example Store'), 'Your order 1042 has shipped')
     ->withTo(new Address('ana@example.net', 'Ana Souza'))
@@ -161,9 +161,9 @@ the usual setups.
 
 ```php
 // illustrative — needs an SMTP server and real credentials
-use KaririCode\Email\Smtp\SmtpCredentials;
-use KaririCode\Email\Smtp\SmtpSettings;
-use KaririCode\Email\Smtp\SmtpTransport;
+use KaririCode\Email\Core\Smtp\SmtpCredentials;
+use KaririCode\Email\Core\Smtp\SmtpSettings;
+use KaririCode\Email\Core\Smtp\SmtpTransport;
 
 $transport = new SmtpTransport(SmtpSettings::submission(
     'smtp.example.com',
@@ -181,9 +181,9 @@ XOAUTH2 as Gmail and Microsoft 365 ask:
 
 ```php
 // illustrative — the token comes from the provider's OAuth 2.0 flow
-use KaririCode\Email\Smtp\Encryption;
-use KaririCode\Email\Smtp\SmtpCredentials;
-use KaririCode\Email\Smtp\SmtpSettings;
+use KaririCode\Email\Core\Smtp\Encryption;
+use KaririCode\Email\Core\Smtp\SmtpCredentials;
+use KaririCode\Email\Core\Smtp\SmtpSettings;
 
 $settings = new SmtpSettings(
     host: 'smtp.gmail.com',
@@ -220,9 +220,9 @@ server would change nothing or would send the message twice.
 
 ```php
 // illustrative — two submission servers, the second used when the first cannot be
-use KaririCode\Email\Smtp\SmtpSettings;
-use KaririCode\Email\Smtp\SmtpTransport;
-use KaririCode\Email\Transport\FailoverTransport;
+use KaririCode\Email\Core\Smtp\SmtpSettings;
+use KaririCode\Email\Core\Smtp\SmtpTransport;
+use KaririCode\Email\Core\Transport\FailoverTransport;
 
 $transport = new FailoverTransport(
     new SmtpTransport(SmtpSettings::submission('smtp.primary.example', $credentials)),
@@ -254,8 +254,8 @@ were tried and chains the last failure.
 
 ```php
 use KaririCode\Email\Address;
+use KaririCode\Email\Core\Mime\MimeWriter;
 use KaririCode\Email\Email;
-use KaririCode\Email\Mime\MimeWriter;
 
 $message = new MimeWriter()->write(
     new Email(new Address('a@example.com'), 'Olá')
@@ -298,9 +298,9 @@ echo str_ends_with($message->raw, "Linha 2=20\r\n") ? 'no trailing space' : 'tra
 | Path | Files | Role |
 |---|---|---|
 | `src` | 6 | `Email`, `Address`, `Header`, `Attachment`, `SentMessage`, and the internal rules of `Text` |
-| `src/Mime` | 5 | `MimeWriter`, `MimeMessage`, and the internal `HeaderEncoder`, `MimePart`, `SystemClock` |
-| `src/Smtp` | 12 | `SmtpTransport`, `SmtpSettings`, `SmtpCredentials`, `SmtpReply`, `Encryption`, `AuthMechanism`, `Connector` and `Connection` with their stream versions, and the internal `SmtpSession`, `Capabilities` |
-| `src/Transport` | 3 | `Transport`, `FailoverTransport`, `InMemoryTransport` |
+| `src/Core/Mime` | 5 | `MimeWriter`, `MimeMessage`, and the internal `HeaderEncoder`, `MimePart`, `SystemClock` |
+| `src/Core/Smtp` | 12 | `SmtpTransport`, `SmtpSettings`, `SmtpCredentials`, `SmtpReply`, `Encryption`, `AuthMechanism`, `Connector` and `Connection` with their stream versions, and the internal `SmtpSession`, `Capabilities` |
+| `src/Core/Transport` | 3 | `Transport`, `FailoverTransport`, `InMemoryTransport` |
 | `src/Exception` | 12 | `MailCode`, `MailException` and ten exceptions |
 | `tests` | 30 | Unit, Integration (a PHP SMTP server in a child process, plain and TLS), Conformance |
 
@@ -411,7 +411,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 31 public types tagged `@api` are covered: within 1.x, a release does
+The 31 public types tagged `@api` are covered: within 2.x, a release does
 not remove or rename a type, a public method, a public property, a
 constant or an enum case, and does not change a signature in a way that
 breaks a caller (KaririCode Specification 4.6 §32.3). The 7 types tagged

@@ -6,8 +6,8 @@ namespace KaririCode\Email\Tests\Support;
 
 use KaririCode\Email\Address;
 use KaririCode\Email\Attachment;
+use KaririCode\Email\Core\Mime\MimeWriter;
 use KaririCode\Email\Email;
-use KaririCode\Email\Mime\MimeWriter;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 

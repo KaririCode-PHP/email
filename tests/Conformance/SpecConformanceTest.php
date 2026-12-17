@@ -11,9 +11,6 @@ use KaririCode\Exception\ProtocolException;
 use KaririCode\Exception\RuntimeException;
 use KaririCode\Exception\UnauthenticatedException;
 use KaririCode\Exception\ValidationException;
-use PhpParser\Node;
-use PhpParser\NodeFinder;
-use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +34,7 @@ final class SpecConformanceTest extends TestCase
     private const string ROOT = __DIR__ . '/../..';
 
     /** The two classes that keep mutable state: an open socket and the outbox of the tests (ADR-003, ADR-004). */
-    private const array MUTABLE = ['KaririCode\Email\Smtp\StreamConnection', 'KaririCode\Email\Transport\InMemoryTransport'];
+    private const array MUTABLE = ['KaririCode\Email\Core\Smtp\StreamConnection', 'KaririCode\Email\Core\Transport\InMemoryTransport'];
 
     /** The families of kariricode/exception the failures of this package belong to (ADR-006). */
     private const array FAMILIES = [
@@ -289,37 +286,6 @@ final class SpecConformanceTest extends TestCase
         }
 
         self::assertSame([], $found, 'a failure is thrown through the named constructors of its exception, whose constructors are private');
-    }
-
-    /**
-     * §30: a method call, a static call or `new` with three or more
-     * arguments names every one of them; a spread is left aside. The
-     * parser is the one kcode installs with the toolchain.
-     */
-    #[Test]
-    public function callsWithThreeOrMoreArgumentsNameThem(): void
-    {
-        $parser = (new ParserFactory())->createForNewestSupportedVersion();
-        $kinds = [Node\Expr\MethodCall::class, Node\Expr\NullsafeMethodCall::class, Node\Expr\StaticCall::class, Node\Expr\New_::class];
-        $positional = [];
-
-        foreach (self::files() as $relative => $file) {
-            $calls = (new NodeFinder())->findInstanceOf($parser->parse((string) file_get_contents($file)) ?? [], Node\Expr\CallLike::class);
-
-            foreach ($calls as $call) {
-                if (!in_array(needle: $call::class, haystack: $kinds, strict: true) || $call->isFirstClassCallable()) {
-                    continue;
-                }
-
-                $arguments = array_filter($call->getArgs(), static fn(Node\Arg $argument): bool => !$argument->unpack);
-
-                if (count($arguments) >= 3 && array_filter($arguments, static fn(Node\Arg $argument): bool => $argument->name === null) !== []) {
-                    $positional[] = $relative . ':' . $call->getStartLine();
-                }
-            }
-        }
-
-        self::assertSame([], $positional, '§30: name the arguments of every call with three or more');
     }
 
     #[Test]

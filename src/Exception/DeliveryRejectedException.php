@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Exception;
 
-use KaririCode\Email\Smtp\SmtpReply;
+use KaririCode\Email\Core\Smtp\SmtpReply;
 use KaririCode\Exception\ValidationException;
 
 /**

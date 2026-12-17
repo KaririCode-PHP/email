@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Tests\Support;
 
+use KaririCode\Email\Core\Transport\Transport;
 use KaririCode\Email\Email;
 use KaririCode\Email\SentMessage;
-use KaririCode\Email\Transport\Transport;
 use Override;
 use Throwable;
 

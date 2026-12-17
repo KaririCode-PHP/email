@@ -75,16 +75,16 @@
         },
         {
             "name": "kariricode/exception",
-            "version": "v2.1.2",
+            "version": "v2.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KaririCode-PHP/exception.git",
-                "reference": "41f0914df501a954742a0794f066d8d2fbdff7c1"
+                "reference": "4d40c74aa09a96153727cdff9a5e262dbd50807a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/41f0914df501a954742a0794f066d8d2fbdff7c1",
-                "reference": "41f0914df501a954742a0794f066d8d2fbdff7c1",
+                "url": "https://api.github.com/repos/KaririCode-PHP/exception/zipball/4d40c74aa09a96153727cdff9a5e262dbd50807a",
+                "reference": "4d40c74aa09a96153727cdff9a5e262dbd50807a",
                 "shasum": ""
             },
             "require": {
@@ -141,7 +141,7 @@
                 "issues": "https://github.com/KaririCode-PHP/exception/issues",
                 "source": "https://github.com/KaririCode-PHP/exception"
             },
-            "time": "2026-12-16T16:07:26+00:00"
+            "time": "2026-12-17T01:39:50+00:00"
         },
         {
             "name": "psr/clock",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Tests\Unit\Exception;
 
+use KaririCode\Email\Core\Smtp\SmtpReply;
 use KaririCode\Email\Exception\AllTransportsFailedException;
 use KaririCode\Email\Exception\AuthenticationFailedException;
 use KaririCode\Email\Exception\ConnectionFailedException;
@@ -16,7 +17,6 @@ use KaririCode\Email\Exception\MailConfigurationException;
 use KaririCode\Email\Exception\MailException;
 use KaririCode\Email\Exception\SmtpProtocolException;
 use KaririCode\Email\Exception\SmtpTimeoutException;
-use KaririCode\Email\Smtp\SmtpReply;
 use KaririCode\Exception\Category;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
