@@ -1,11 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/email
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: a local run of the pull request at `b5accb9636d4acdc4882e7a51ac752969dac6d49`
-(2026-12-18), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+measured runs: the CI run of `main` at `0c25892b0aff1508e741224da17607a11ca6d6d1`
+(2026-12-18), [run 50216971117](https://github.com/KaririCode-PHP/email/actions/runs/50216971117), on PHP 8.4.29 with
+KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before
-the release.
+tools locked in `devkit.lock`. The component version is 3.0.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -19,7 +19,7 @@ the release.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 201 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 71 file(s) in 62 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 71 file(s) in 45 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number | not applicable |
 | Tests | `composer test` | every suite passes; failOn* set | 463 tests, 1820 assertions (unit, integration, conformance) | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 99%, mutation code coverage 100%, 4 escaped | pass |
@@ -62,7 +62,7 @@ in their own code.
 ## Reproduction
 
 CI repeats every row above on each push to `main` and on pull requests
-(the local run).
+([run 50216971117](https://github.com/KaririCode-PHP/email/actions/runs/50216971117)).
 
 ## Not automated
 
