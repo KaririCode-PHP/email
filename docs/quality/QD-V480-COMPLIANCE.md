@@ -46,7 +46,7 @@ null only on an error that cannot occur there (`HeaderEncoder`,
 
 `composer update --prefer-lowest` resolves kariricode/contract 2.14.1,
 kariricode/exception 2.1.2 and psr/clock 1.0.0; the suites pass on them
-(448 tests). CI repeats this on PHP 8.5.
+(463 tests). CI repeats this on PHP 8.5.
 
 ## Output
 
