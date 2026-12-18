@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\Email;
 
+use KaririCode\Email\Exception\InvalidHeaderNameException;
+use KaririCode\Email\Exception\InvalidHeaderValueException;
 use KaririCode\Email\Exception\InvalidMessageException;
+use KaririCode\Email\Exception\ReservedHeaderException;
 
 /**
  * A header field the application adds to a message, such as List-Unsubscribe
@@ -50,15 +53,15 @@ final readonly class Header
     public function __construct(public string $name, public string $value)
     {
         if (preg_match('/\A[\x21-\x39\x3B-\x7E]{1,76}\z/', $name) !== 1) {
-            throw InvalidMessageException::invalidHeaderName();
+            throw InvalidHeaderNameException::malformed();
         }
 
         if (in_array(strtolower($name), self::RESERVED, true)) {
-            throw InvalidMessageException::reservedHeader($name);
+            throw ReservedHeaderException::named($name);
         }
 
         if (strlen($value) > self::MAX_VALUE || !Text::isLine($value)) {
-            throw InvalidMessageException::invalidHeaderValue($name);
+            throw InvalidHeaderValueException::forHeader($name);
         }
     }
 }

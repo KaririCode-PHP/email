@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace KaririCode\Email\Core\Smtp;
 
 use KaririCode\Email\Exception\ConnectionFailedException;
-use KaririCode\Email\Exception\SmtpProtocolException;
+use KaririCode\Email\Exception\ConnectionLostException;
+use KaririCode\Email\Exception\ReplyTooLongException;
 use KaririCode\Email\Exception\SmtpTimeoutException;
+use KaririCode\Email\Exception\TlsFailedException;
 use Override;
 
 /**
@@ -90,7 +92,7 @@ final class StreamConnection implements Connection
         }
 
         if (!str_ends_with($line, "\n")) {
-            throw strlen($line) >= self::MAX_LINE ? SmtpProtocolException::lineTooLong(self::MAX_LINE) : $this->failure();
+            throw strlen($line) >= self::MAX_LINE ? ReplyTooLongException::lineTooLong(self::MAX_LINE) : $this->failure();
         }
 
         return rtrim($line, "\r\n");
@@ -109,7 +111,7 @@ final class StreamConnection implements Connection
         }
 
         if ($enabled !== true) {
-            throw ConnectionFailedException::tlsFailed();
+            throw TlsFailedException::handshake();
         }
     }
 
@@ -127,7 +129,7 @@ final class StreamConnection implements Connection
     private function ensureOpen(): void
     {
         if ($this->closed) {
-            throw ConnectionFailedException::connectionLost();
+            throw ConnectionLostException::closedByServer();
         }
     }
 
@@ -135,6 +137,6 @@ final class StreamConnection implements Connection
     {
         return stream_get_meta_data($this->stream)['timed_out']
             ? SmtpTimeoutException::after($this->timeout)
-            : ConnectionFailedException::connectionLost();
+            : ConnectionLostException::closedByServer();
     }
 }

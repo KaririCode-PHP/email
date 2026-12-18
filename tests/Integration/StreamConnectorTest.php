@@ -21,8 +21,9 @@ use KaririCode\Email\Core\Smtp\StreamConnection;
 use KaririCode\Email\Core\Smtp\StreamConnector;
 use KaririCode\Email\Email;
 use KaririCode\Email\Exception\ConnectionFailedException;
+use KaririCode\Email\Exception\ConnectionLostException;
 use KaririCode\Email\Exception\MailCode;
-use KaririCode\Email\Exception\SmtpProtocolException;
+use KaririCode\Email\Exception\ReplyTooLongException;
 use KaririCode\Email\Exception\SmtpTimeoutException;
 use KaririCode\Email\Header;
 use KaririCode\Email\SentMessage;
@@ -204,7 +205,7 @@ final class StreamConnectorTest extends TestCase
     {
         $server = $this->start('close');
 
-        $this->expectExceptionObject(ConnectionFailedException::connectionLost());
+        $this->expectExceptionObject(ConnectionLostException::closedByServer());
 
         new SmtpTransport(new SmtpSettings('127.0.0.1', $server->port, Encryption::None, timeoutSeconds: 5.0), Messages::writer())->send(Messages::simple());
     }
@@ -214,7 +215,7 @@ final class StreamConnectorTest extends TestCase
     {
         $server = $this->start('long-line');
 
-        $this->expectExceptionObject(SmtpProtocolException::lineTooLong(2048));
+        $this->expectExceptionObject(ReplyTooLongException::lineTooLong(2048));
 
         new SmtpTransport(new SmtpSettings('127.0.0.1', $server->port, Encryption::None, timeoutSeconds: 5.0), Messages::writer())->send(Messages::simple());
     }
@@ -229,7 +230,7 @@ final class StreamConnectorTest extends TestCase
         $connection->close();
         $connection->close();
 
-        $this->expectExceptionObject(ConnectionFailedException::connectionLost());
+        $this->expectExceptionObject(ConnectionLostException::closedByServer());
         $connection->readLine();
     }
 

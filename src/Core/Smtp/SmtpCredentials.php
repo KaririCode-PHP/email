@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Core\Smtp;
 
+use KaririCode\Email\Exception\InvalidCredentialsException;
 use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\NoCommonMechanismException;
 use KaririCode\Email\Text;
 use SensitiveParameter;
 use SensitiveParameterValue;
@@ -87,7 +89,7 @@ final readonly class SmtpCredentials
     public function responses(AuthMechanism $mechanism): array
     {
         if (!in_array($mechanism, $this->mechanisms(), true)) {
-            throw MailConfigurationException::noCommonMechanism();
+            throw NoCommonMechanismException::withServer();
         }
 
         $secret = self::text($this->secret->getValue());
@@ -109,7 +111,7 @@ final readonly class SmtpCredentials
     private static function check(string $username, #[SensitiveParameter] string $secret): void
     {
         if ($username === '' || $secret === '' || !Text::isLine($username) || !Text::isLine($secret)) {
-            throw MailConfigurationException::invalidCredentials();
+            throw InvalidCredentialsException::malformed();
         }
     }
 }

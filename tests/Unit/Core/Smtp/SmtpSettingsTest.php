@@ -7,7 +7,13 @@ namespace KaririCode\Email\Tests\Unit\Core\Smtp;
 use KaririCode\Email\Core\Smtp\Encryption;
 use KaririCode\Email\Core\Smtp\SmtpCredentials;
 use KaririCode\Email\Core\Smtp\SmtpSettings;
+use KaririCode\Email\Exception\InvalidCaFileException;
+use KaririCode\Email\Exception\InvalidHostException;
+use KaririCode\Email\Exception\InvalidLocalDomainException;
+use KaririCode\Email\Exception\InvalidPortException;
+use KaririCode\Email\Exception\InvalidTimeoutException;
 use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\PlaintextAuthenticationException;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -94,7 +100,7 @@ final class SmtpSettingsTest extends TestCase
     #[DataProvider('invalidHosts')]
     public function anythingElseIsRefused(string $host): void
     {
-        $this->expectExceptionObject(MailConfigurationException::invalidHost());
+        $this->expectExceptionObject(InvalidHostException::malformed());
 
         new SmtpSettings($host);
     }
@@ -110,7 +116,7 @@ final class SmtpSettingsTest extends TestCase
                 new SmtpSettings('h', $port);
                 self::fail("port {$port} accepted");
             } catch (MailConfigurationException $exception) {
-                self::assertEquals(MailConfigurationException::invalidPort(), $exception);
+                self::assertEquals(InvalidPortException::outOfRange(), $exception);
             }
         }
     }
@@ -126,7 +132,7 @@ final class SmtpSettingsTest extends TestCase
                 new SmtpSettings('h', timeoutSeconds: $timeout);
                 self::fail("timeout {$timeout} accepted");
             } catch (MailConfigurationException $exception) {
-                self::assertEquals(MailConfigurationException::invalidTimeout(), $exception);
+                self::assertEquals(InvalidTimeoutException::outOfRange(), $exception);
             }
         }
     }
@@ -152,7 +158,7 @@ final class SmtpSettingsTest extends TestCase
     public function theLocalDomainIsANameOrAnAddressLiteral(string $domain, bool $valid): void
     {
         if (!$valid) {
-            $this->expectExceptionObject(MailConfigurationException::invalidLocalDomain());
+            $this->expectExceptionObject(InvalidLocalDomainException::malformed());
         }
 
         self::assertSame($domain, new SmtpSettings('h', localDomain: $domain)->localDomain);
@@ -179,7 +185,7 @@ final class SmtpSettingsTest extends TestCase
         self::assertSame($loopback, $settings->isLoopback());
 
         if (!$loopback) {
-            $this->expectExceptionObject(MailConfigurationException::plaintextAuthentication());
+            $this->expectExceptionObject(PlaintextAuthenticationException::withoutTls());
         }
 
         $withCredentials = new SmtpSettings($host, 25, Encryption::None, SmtpCredentials::password('ana', 'secret'));
@@ -205,7 +211,7 @@ final class SmtpSettingsTest extends TestCase
                 new SmtpSettings('h', caFile: $caFile);
                 self::fail('accepted');
             } catch (MailConfigurationException $exception) {
-                self::assertEquals(MailConfigurationException::invalidCaFile(), $exception);
+                self::assertEquals(InvalidCaFileException::malformed(), $exception);
             }
         }
     }

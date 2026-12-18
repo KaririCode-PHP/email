@@ -10,13 +10,15 @@ use KaririCode\Email\Core\Transport\FailoverTransport;
 use KaririCode\Email\Email;
 use KaririCode\Email\Exception\AllTransportsFailedException;
 use KaririCode\Email\Exception\AuthenticationFailedException;
-use KaririCode\Email\Exception\ConnectionFailedException;
+use KaririCode\Email\Exception\ConnectFailedException;
+use KaririCode\Email\Exception\ConnectionLostException;
 use KaririCode\Email\Exception\DeliveryDeferredException;
 use KaririCode\Email\Exception\DeliveryRejectedException;
 use KaririCode\Email\Exception\DeliveryUncertainException;
-use KaririCode\Email\Exception\InvalidMessageException;
-use KaririCode\Email\Exception\MailConfigurationException;
-use KaririCode\Email\Exception\SmtpProtocolException;
+use KaririCode\Email\Exception\MalformedReplyException;
+use KaririCode\Email\Exception\NoBodyException;
+use KaririCode\Email\Exception\NoCommonMechanismException;
+use KaririCode\Email\Exception\NoTransportsException;
 use KaririCode\Email\Exception\SmtpTimeoutException;
 use KaririCode\Email\SentMessage;
 use KaririCode\Email\Tests\Support\ScriptedTransport;
@@ -48,10 +50,10 @@ final class FailoverTransportTest extends TestCase
     /** @return iterable<string, array{Throwable}> */
     public static function failuresWorthAnotherServer(): iterable
     {
-        yield 'no connection' => [ConnectionFailedException::connectFailed(111)];
+        yield 'no connection' => [ConnectFailedException::withError(111)];
         yield 'a deferral' => [DeliveryDeferredException::byReply('MAIL', new SmtpReply(451, ['4.3.0 Busy']))];
         yield 'a timeout' => [SmtpTimeoutException::after(30.0)];
-        yield 'a broken reply' => [SmtpProtocolException::malformedReply()];
+        yield 'a broken reply' => [MalformedReplyException::line()];
         yield 'refused credentials' => [AuthenticationFailedException::rejected(new SmtpReply(535, ['5.7.8 No']))];
     }
 
@@ -71,9 +73,9 @@ final class FailoverTransportTest extends TestCase
     public static function failuresAnotherServerCannotFix(): iterable
     {
         yield 'a rejected recipient' => [DeliveryRejectedException::recipient(1, 1, new SmtpReply(550, ['5.1.1 Unknown']))];
-        yield 'an invalid message' => [InvalidMessageException::noBody()];
-        yield 'a delivery that may have happened' => [DeliveryUncertainException::afterData(ConnectionFailedException::connectionLost())];
-        yield 'a configuration error' => [MailConfigurationException::noCommonMechanism()];
+        yield 'an invalid message' => [NoBodyException::inMessage()];
+        yield 'a delivery that may have happened' => [DeliveryUncertainException::afterData(ConnectionLostException::closedByServer())];
+        yield 'a configuration error' => [NoCommonMechanismException::withServer()];
     }
 
     #[Test]
@@ -96,7 +98,7 @@ final class FailoverTransportTest extends TestCase
     public function whenEveryTransportFailsTheLastFailureIsChained(): void
     {
         $last = SmtpTimeoutException::after(5.0);
-        $transports = [new ScriptedTransport(ConnectionFailedException::connectFailed(111)), new ScriptedTransport(ConnectionFailedException::connectionLost()), new ScriptedTransport($last)];
+        $transports = [new ScriptedTransport(ConnectFailedException::withError(111)), new ScriptedTransport(ConnectionLostException::closedByServer()), new ScriptedTransport($last)];
 
         try {
             new FailoverTransport(...$transports)->send(self::email());
@@ -113,7 +115,7 @@ final class FailoverTransportTest extends TestCase
     #[Test]
     public function aFailoverNeedsATransport(): void
     {
-        $this->expectExceptionObject(MailConfigurationException::noTransports());
+        $this->expectExceptionObject(NoTransportsException::inFailover());
 
         new FailoverTransport();
     }

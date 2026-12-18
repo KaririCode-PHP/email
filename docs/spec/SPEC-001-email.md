@@ -45,7 +45,7 @@ sign, or speak the HTTP APIs of providers (ADR-005).
 | `Core\Transport\InMemoryTransport` | `@api` | keeps what it sends, for tests |
 | `Exception\MailCode` | `@api` | the codes 3900–3999 |
 | `Exception\MailException` | `@api` | the marker every exception implements |
-| ten exceptions in `Exception\` | `@api` | §7 |
+| 39 exceptions and the four interfaces of the blocks in `Exception\` | `@api` | §7 |
 
 Every class is final; every class but `StreamConnection` and
 `InMemoryTransport` is readonly, apart from the exceptions
@@ -169,7 +169,8 @@ StreamConnectorTest).
 
 6.1. A reply of 4xx where another code was expected MUST throw
 `DeliveryDeferredException` (MAIL_3960), 5xx `DeliveryRejectedException`
-(MAIL_3965), and 1xx–3xx out of place `SmtpProtocolException` (MAIL_3933),
+(MAIL_3965), and 1xx–3xx out of place `UnexpectedReplyException`, an
+`SmtpProtocolException` (MAIL_3933),
 each carrying the command (SmtpSessionTest).
 
 6.2. A refused recipient MUST be followed by `RSET`, and the exception
@@ -193,10 +194,14 @@ fails, and MUST NOT connect when the writer refuses the message
 
 ## 7. Errors
 
-Every exception implements `MailException`, extends a family base of
-kariricode/exception and carries a `MailCode`; the README's
-[Errors](../../README.md#errors) section lists every code with its
-exception, family and factory. A message MUST NOT contain an address, a
+Every failure is one final class: its private constructor fixes its
+`MailCode`, it extends a family base of kariricode/exception and implements
+`MailException`, and each named constructor states one rule (ADR-007).
+`InvalidMessageException`, `MailConfigurationException`,
+`SmtpProtocolException` and `ConnectionFailedException` are interfaces that
+take the failures of their block. The README's
+[Errors](../../README.md#errors) section lists every code with its class,
+family and named constructors. A message MUST NOT contain an address, a
 header value, a secret or the text of a server's reply (MailExceptionsTest).
 
 ## 8. Conformance

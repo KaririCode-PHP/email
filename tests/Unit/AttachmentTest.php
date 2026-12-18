@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\Email\Tests\Unit;
 
 use KaririCode\Email\Attachment;
-use KaririCode\Email\Exception\InvalidMessageException;
+use KaririCode\Email\Exception\InvalidContentIdException;
+use KaririCode\Email\Exception\InvalidContentTypeException;
+use KaririCode\Email\Exception\InvalidFilenameException;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,7 +62,7 @@ final class AttachmentTest extends TestCase
     #[DataProvider('invalidFilenames')]
     public function anUnsafeFilenameIsRefused(string $filename): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidFilename());
+        $this->expectExceptionObject(InvalidFilenameException::malformed());
 
         Attachment::file('x', $filename);
     }
@@ -69,7 +71,7 @@ final class AttachmentTest extends TestCase
     #[DataProvider('invalidFilenames')]
     public function anUnsafeFilenameIsRefusedForAnInlinePartToo(string $filename): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidFilename());
+        $this->expectExceptionObject(InvalidFilenameException::malformed());
 
         Attachment::inline('x', 'a@b', 'image/png', $filename);
     }
@@ -100,7 +102,7 @@ final class AttachmentTest extends TestCase
     #[DataProvider('invalidContentTypes')]
     public function aContentTypeThatIsNotTypeSlashSubtypeIsRefused(string $contentType): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidContentType());
+        $this->expectExceptionObject(InvalidContentTypeException::malformed());
 
         Attachment::file('x', 'x.bin', $contentType);
     }
@@ -109,7 +111,7 @@ final class AttachmentTest extends TestCase
     #[DataProvider('invalidContentTypes')]
     public function anInlinePartChecksItsContentTypeToo(string $contentType): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidContentType());
+        $this->expectExceptionObject(InvalidContentTypeException::malformed());
 
         Attachment::inline('x', 'a@b', $contentType);
     }
@@ -139,7 +141,7 @@ final class AttachmentTest extends TestCase
     #[DataProvider('invalidContentIds')]
     public function aContentIdThatIsNotAMessageIdIsRefused(string $contentId): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidContentId());
+        $this->expectExceptionObject(InvalidContentIdException::malformed());
 
         Attachment::inline('x', $contentId, 'image/png');
     }

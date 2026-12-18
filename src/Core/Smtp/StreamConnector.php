@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Core\Smtp;
 
-use KaririCode\Email\Exception\ConnectionFailedException;
+use KaririCode\Email\Exception\ConnectFailedException;
+use KaririCode\Email\Exception\TlsFailedException;
 use Override;
 
 /**
@@ -53,8 +54,8 @@ final readonly class StreamConnector implements Connector
 
         if ($stream === false) {
             throw preg_match('/SSL|TLS|certificate|crypto/i', $warning . ' ' . $text) === 1
-                ? ConnectionFailedException::tlsFailed()
-                : ConnectionFailedException::connectFailed($error > 0 ? $error : 0);
+                ? TlsFailedException::handshake()
+                : ConnectFailedException::withError($error > 0 ? $error : 0);
         }
 
         stream_set_timeout($stream, (int) $settings->timeoutSeconds, (int) round(fmod($settings->timeoutSeconds, 1.0) * 1_000_000.0));

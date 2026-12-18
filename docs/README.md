@@ -25,7 +25,7 @@ Where each decision about `kariricode/email` 2.0.0 is written down, and how to v
    │ Smtp\StreamConnector          │   tcp:// or tls://, verify_peer, verify_peer_name,
    │   StreamConnection            │   SNI, TLS 1.2+, timeout on every read and write
    └──────────────────────────────┘
-   errors → MailException: ten exceptions on six families, [MAIL_39xx]  (ADR-006)
+   errors → MailException: one class per code on six families, [MAIL_39xx]  (ADR-006, ADR-007)
    outcomes → deferred (4xx) · rejected (5xx) · uncertain (no reply after the data)  (ADR-004)
 ```
 
@@ -39,7 +39,9 @@ Where each decision about `kariricode/email` 2.0.0 is written down, and how to v
 | [ADR-004](adr/ADR-004-delivery-outcomes-and-failover.md) | Which outcome each reply leads to, and when a failover moves to the next server |
 | [ADR-005](adr/ADR-005-scope-and-the-compatibility-promise.md) | What 1.0.0 leaves out, and what a 1.x release may not change |
 | [ADR-006](adr/ADR-006-exceptions-and-the-mail-code-block.md) | Which family each exception belongs to, and how the MAIL block is laid out |
+| [ADR-007](adr/ADR-007-one-class-per-failure.md) | Why each code has its own final class and each rule its own named constructor, and which names a catch keeps |
 | [SPEC-001](spec/SPEC-001-email.md) | Normative behaviour: the types, the rules of the message, the output of the writer, the SMTP dialog, the outcomes |
+| [QD-V480](quality/QD-V480-COMPLIANCE.md) | Specification 4.8.1 gate evidence, with its status |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Specification 4.6.0 gate evidence, with its status |
 | [SECURITY](../SECURITY.md) | How to report a vulnerability; the threat model and the ASVS map |
 

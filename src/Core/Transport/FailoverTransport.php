@@ -11,6 +11,7 @@ use KaririCode\Email\Exception\ConnectionFailedException;
 use KaririCode\Email\Exception\DeliveryDeferredException;
 use KaririCode\Email\Exception\MailConfigurationException;
 use KaririCode\Email\Exception\MailException;
+use KaririCode\Email\Exception\NoTransportsException;
 use KaririCode\Email\Exception\SmtpProtocolException;
 use KaririCode\Email\Exception\SmtpTimeoutException;
 use KaririCode\Email\SentMessage;
@@ -53,7 +54,7 @@ final readonly class FailoverTransport implements Transport
         $transports = array_values($transports);
 
         if ($transports === []) {
-            throw MailConfigurationException::noTransports();
+            throw NoTransportsException::inFailover();
         }
 
         $this->transports = $transports;

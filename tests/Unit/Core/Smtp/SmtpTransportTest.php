@@ -17,7 +17,7 @@ use KaririCode\Email\Core\Smtp\SmtpSettings;
 use KaririCode\Email\Core\Smtp\SmtpTransport;
 use KaririCode\Email\Core\Smtp\StreamConnector;
 use KaririCode\Email\Email;
-use KaririCode\Email\Exception\ConnectionFailedException;
+use KaririCode\Email\Exception\ConnectFailedException;
 use KaririCode\Email\Exception\DeliveryRejectedException;
 use KaririCode\Email\Exception\InvalidMessageException;
 use KaririCode\Email\Header;
@@ -108,9 +108,9 @@ final class SmtpTransportTest extends TestCase
     #[Test]
     public function aConnectFailureReachesTheCaller(): void
     {
-        $this->expectExceptionObject(ConnectionFailedException::connectFailed(111));
+        $this->expectExceptionObject(ConnectFailedException::withError(111));
 
-        new SmtpTransport(SmtpSettings::unencrypted(), Messages::writer(), new ScriptedConnector(ConnectionFailedException::connectFailed(111)))->send(Messages::simple());
+        new SmtpTransport(SmtpSettings::unencrypted(), Messages::writer(), new ScriptedConnector(ConnectFailedException::withError(111)))->send(Messages::simple());
     }
 
     #[Test]

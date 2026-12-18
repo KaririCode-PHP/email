@@ -12,9 +12,12 @@ use KaririCode\Email\Core\Mime\MimePart;
 use KaririCode\Email\Core\Mime\MimeWriter;
 use KaririCode\Email\Core\Mime\SystemClock;
 use KaririCode\Email\Email;
+use KaririCode\Email\Exception\InvalidLimitException;
 use KaririCode\Email\Exception\InvalidMessageException;
 use KaririCode\Email\Exception\MailCode;
-use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\MessageTooLargeException;
+use KaririCode\Email\Exception\NoBodyException;
+use KaririCode\Email\Exception\NoRecipientsException;
 use KaririCode\Email\Header;
 use KaririCode\Email\Tests\Support\Messages;
 use KaririCode\Email\Text;
@@ -141,7 +144,7 @@ final class MimeWriterTest extends TestCase
             ->withHtml(str_repeat('h', 1500))
             ->withAttachment(Attachment::file(str_repeat('f', 600), 'f.bin'));
 
-        $this->expectExceptionObject(InvalidMessageException::tooLarge(2101, 2000, 'the writer'));
+        $this->expectExceptionObject(MessageTooLargeException::beyondWriterLimit(2101, 2000));
 
         Messages::writer(maxBytes: 2000)->write($email);
     }
@@ -149,7 +152,7 @@ final class MimeWriterTest extends TestCase
     #[Test]
     public function aMessageNeedsARecipient(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::noRecipients());
+        $this->expectExceptionObject(NoRecipientsException::inMessage());
 
         Messages::writer()->write(new Email(new Address('a@example.org'))->withText('x'));
     }
@@ -157,7 +160,7 @@ final class MimeWriterTest extends TestCase
     #[Test]
     public function aMessageNeedsABody(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::noBody());
+        $this->expectExceptionObject(NoBodyException::inMessage());
 
         Messages::writer()->write(new Email(new Address('a@example.org'))->withTo(new Address('b@example.org')));
     }
@@ -204,7 +207,7 @@ final class MimeWriterTest extends TestCase
         $size = strlen(Messages::writer()->write(Messages::everything())->raw);
 
         self::assertSame($size, strlen(Messages::writer(maxBytes: $size)->write(Messages::everything())->raw));
-        $this->expectExceptionObject(InvalidMessageException::tooLarge($size, $size - 1, 'the writer'));
+        $this->expectExceptionObject(MessageTooLargeException::beyondWriterLimit($size, $size - 1));
         Messages::writer(maxBytes: $size - 1)->write(Messages::everything());
     }
 
@@ -214,7 +217,7 @@ final class MimeWriterTest extends TestCase
         self::assertSame(1024, new MimeWriter(1024)->maxBytes);
         self::assertSame(26_214_400, new MimeWriter()->maxBytes);
 
-        $this->expectExceptionObject(MailConfigurationException::invalidLimit(1024));
+        $this->expectExceptionObject(InvalidLimitException::belowMinimum(1024));
         new MimeWriter(1023);
     }
 

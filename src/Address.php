@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\Email;
 
+use KaririCode\Email\Exception\InvalidAddressException;
+use KaririCode\Email\Exception\InvalidDisplayNameException;
 use KaririCode\Email\Exception\InvalidMessageException;
 
 /**
@@ -53,7 +55,7 @@ final readonly class Address
         self::checkAddress($address);
 
         if ($name !== null && (strlen($name) > self::MAX_NAME || !Text::isLine($name))) {
-            throw InvalidMessageException::invalidDisplayName();
+            throw InvalidDisplayNameException::malformed();
         }
     }
 
@@ -87,7 +89,7 @@ final readonly class Address
             || strlen($address) > self::MAX_ADDRESS
             || preg_match(self::PATTERN, $address) !== 1
         ) {
-            throw InvalidMessageException::invalidAddress();
+            throw InvalidAddressException::malformed();
         }
     }
 }

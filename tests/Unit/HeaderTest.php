@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Tests\Unit;
 
+use KaririCode\Email\Exception\InvalidHeaderNameException;
 use KaririCode\Email\Exception\InvalidMessageException;
 use KaririCode\Email\Exception\MailCode;
 use KaririCode\Email\Header;
@@ -48,7 +49,7 @@ final class HeaderTest extends TestCase
     #[DataProvider('invalidNames')]
     public function anInvalidNameIsRefused(string $name): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidHeaderName());
+        $this->expectExceptionObject(InvalidHeaderNameException::malformed());
 
         new Header($name, 'value');
     }

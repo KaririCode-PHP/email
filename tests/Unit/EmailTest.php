@@ -7,7 +7,9 @@ namespace KaririCode\Email\Tests\Unit;
 use KaririCode\Email\Address;
 use KaririCode\Email\Attachment;
 use KaririCode\Email\Email;
+use KaririCode\Email\Exception\DuplicateContentIdException;
 use KaririCode\Email\Exception\InvalidMessageException;
+use KaririCode\Email\Exception\InvalidSubjectException;
 use KaririCode\Email\Exception\MailCode;
 use KaririCode\Email\Header;
 use KaririCode\Email\Text;
@@ -137,7 +139,7 @@ final class EmailTest extends TestCase
     #[DataProvider('invalidSubjects')]
     public function aSubjectOnMoreThanOneLineIsRefused(string $subject): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidSubject());
+        $this->expectExceptionObject(InvalidSubjectException::malformed());
 
         new Email(self::address('a@b'), $subject);
     }
@@ -146,7 +148,7 @@ final class EmailTest extends TestCase
     #[DataProvider('invalidSubjects')]
     public function withSubjectChecksTheSubjectToo(string $subject): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidSubject());
+        $this->expectExceptionObject(InvalidSubjectException::malformed());
 
         new Email(self::address('a@b'))->withSubject($subject);
     }
@@ -180,14 +182,14 @@ final class EmailTest extends TestCase
     {
         $email = new Email(self::address('a@b'))->withAttachment(Attachment::inline('1', 'logo@example.org', 'image/png'), Attachment::file('2', 'a.txt'), Attachment::file('3', 'a.txt'));
 
-        $this->expectExceptionObject(InvalidMessageException::duplicateContentId('logo@example.org'));
+        $this->expectExceptionObject(DuplicateContentIdException::shared('logo@example.org'));
         $email->withAttachment(Attachment::inline('4', 'logo@example.org', 'image/gif'));
     }
 
     #[Test]
     public function theConstructorChecksTheContentIdsToo(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::duplicateContentId('a@b'));
+        $this->expectExceptionObject(DuplicateContentIdException::shared('a@b'));
 
         new Email(self::address('a@b'), attachments: [Attachment::inline('1', 'a@b', 'image/png'), Attachment::inline('2', 'a@b', 'image/png')]);
     }

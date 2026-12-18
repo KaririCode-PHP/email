@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\Email;
 
+use KaririCode\Email\Exception\DuplicateContentIdException;
+use KaririCode\Email\Exception\InvalidBodyException;
 use KaririCode\Email\Exception\InvalidMessageException;
+use KaririCode\Email\Exception\InvalidSubjectException;
 
 /**
  * A message to send: the sender, the recipients, the subject, a text body,
@@ -66,15 +69,15 @@ final readonly class Email
         public ?Address $envelopeSender = null,
     ) {
         if (!Text::isLine($subject)) {
-            throw InvalidMessageException::invalidSubject();
+            throw InvalidSubjectException::malformed();
         }
 
         if ($text !== null && !Text::isUtf8($text)) {
-            throw InvalidMessageException::invalidBody('text');
+            throw InvalidBodyException::textNotUtf8();
         }
 
         if ($html !== null && !Text::isUtf8($html)) {
-            throw InvalidMessageException::invalidBody('HTML');
+            throw InvalidBodyException::htmlNotUtf8();
         }
 
         self::checkContentIds($attachments);
@@ -179,7 +182,7 @@ final readonly class Email
             }
 
             if (isset($seen[$contentId])) {
-                throw InvalidMessageException::duplicateContentId($contentId);
+                throw DuplicateContentIdException::shared($contentId);
             }
 
             $seen[$contentId] = $attachment;
