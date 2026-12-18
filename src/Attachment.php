@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Email;
 
+use KaririCode\Email\Exception\InvalidContentIdException;
+use KaririCode\Email\Exception\InvalidContentTypeException;
+use KaririCode\Email\Exception\InvalidFilenameException;
 use KaririCode\Email\Exception\InvalidMessageException;
 
 /**
@@ -75,7 +78,7 @@ final readonly class Attachment
     public static function inline(string $content, string $contentId, string $contentType, ?string $filename = null): self
     {
         if (preg_match(';\A' . self::DOT_ATOM . '@' . self::DOT_ATOM . '\z;', $contentId) !== 1 || strlen($contentId) > 250) {
-            throw InvalidMessageException::invalidContentId();
+            throw InvalidContentIdException::malformed();
         }
 
         if ($filename !== null) {
@@ -103,14 +106,14 @@ final readonly class Attachment
             || strpbrk($filename, '/\\') !== false
             || !Text::isLine($filename)
         ) {
-            throw InvalidMessageException::invalidFilename();
+            throw InvalidFilenameException::malformed();
         }
     }
 
     private static function checkContentType(string $contentType): void
     {
         if (preg_match(self::CONTENT_TYPE, $contentType) !== 1) {
-            throw InvalidMessageException::invalidContentType();
+            throw InvalidContentTypeException::malformed();
         }
     }
 }

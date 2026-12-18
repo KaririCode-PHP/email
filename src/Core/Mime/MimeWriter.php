@@ -7,8 +7,12 @@ namespace KaririCode\Email\Core\Mime;
 use DateTimeInterface;
 use KaririCode\Email\Attachment;
 use KaririCode\Email\Email;
+use KaririCode\Email\Exception\InvalidLimitException;
 use KaririCode\Email\Exception\InvalidMessageException;
 use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\MessageTooLargeException;
+use KaririCode\Email\Exception\NoBodyException;
+use KaririCode\Email\Exception\NoRecipientsException;
 use Psr\Clock\ClockInterface;
 use Random\Randomizer;
 
@@ -67,7 +71,7 @@ final readonly class MimeWriter
         private Randomizer $randomizer = new Randomizer(),
     ) {
         if ($maxBytes < self::MIN_MAX_BYTES) {
-            throw MailConfigurationException::invalidLimit(self::MIN_MAX_BYTES);
+            throw InvalidLimitException::belowMinimum(self::MIN_MAX_BYTES);
         }
     }
 
@@ -77,11 +81,11 @@ final readonly class MimeWriter
     public function write(Email $email): MimeMessage
     {
         if ($email->recipients() === []) {
-            throw InvalidMessageException::noRecipients();
+            throw NoRecipientsException::inMessage();
         }
 
         if ($email->text === null && $email->html === null) {
-            throw InvalidMessageException::noBody();
+            throw NoBodyException::inMessage();
         }
 
         $this->checkSize(self::contentBytes($email));
@@ -164,7 +168,7 @@ final readonly class MimeWriter
     private function checkSize(int $bytes): void
     {
         if ($bytes > $this->maxBytes) {
-            throw InvalidMessageException::tooLarge(bytes: $bytes, limit: $this->maxBytes, limitOf: 'the writer');
+            throw MessageTooLargeException::beyondWriterLimit(bytes: $bytes, limit: $this->maxBytes);
         }
     }
 

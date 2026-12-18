@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Immutable email messages, a 7-bit MIME writer and an SMTP transport that always verifies TLS.
 
@@ -301,11 +302,11 @@ echo str_ends_with($message->raw, "Linha 2=20\r\n") ? 'no trailing space' : 'tra
 | `src/Core/Mime` | 5 | `MimeWriter`, `MimeMessage`, and the internal `HeaderEncoder`, `MimePart`, `SystemClock` |
 | `src/Core/Smtp` | 12 | `SmtpTransport`, `SmtpSettings`, `SmtpCredentials`, `SmtpReply`, `Encryption`, `AuthMechanism`, `Connector` and `Connection` with their stream versions, and the internal `SmtpSession`, `Capabilities` |
 | `src/Core/Transport` | 3 | `Transport`, `FailoverTransport`, `InMemoryTransport` |
-| `src/Exception` | 12 | `MailCode`, `MailException` and ten exceptions |
+| `src/Exception` | 45 | `MailCode`, `MailException`, the four interfaces of the blocks and 39 exceptions |
 | `tests` | 30 | Unit, Integration (a PHP SMTP server in a child process, plain and TLS), Conformance |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
-results: [QD-V460](docs/quality/QD-V460-COMPLIANCE.md). Working on the
+results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
 package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 [SECURITY.md](SECURITY.md).
 
@@ -332,45 +333,51 @@ Codes come from block 3900–3999, which CODE-BLOCKS.md of
 `$e->errorCode` is the `MailCode` case and `getCode()` its integer;
 messages start with `[MAIL_39xx]` and name the part, the setting or the
 SMTP command at fault, never an address, a header value or a secret
-(Specification E-047). Every exception implements `MailException` and
-extends the kariricode/exception base of its family
-([ADR-006](docs/adr/ADR-006-exceptions-and-the-mail-code-block.md)).
+(Specification E-047). Every failure is one final class, whose private
+constructor fixes its code, on the kariricode/exception base of its family;
+each named constructor states one rule, and what varies is typed data on
+the failure (`$header`, `$contentId`, `$bytes`, `$limit`, `$reply`, …).
+Every exception implements `MailException`; `InvalidMessageException`,
+`MailConfigurationException`, `SmtpProtocolException` and
+`ConnectionFailedException` take the failures of their block
+([ADR-006](docs/adr/ADR-006-exceptions-and-the-mail-code-block.md),
+[ADR-007](docs/adr/ADR-007-one-class-per-failure.md)).
 
-| Code | `MailCode` case | Exception (family) | Factory | Meaning |
+| Code | `MailCode` case | Exception (family) | Named constructors | Meaning |
 |---|---|---|---|---|
-| MAIL-3900 | `InvalidAddress` | `InvalidMessageException` (Validation) | `invalidAddress` | an address outside the dot-atom form or its lengths |
-| MAIL-3901 | `InvalidDisplayName` | `InvalidMessageException` (Validation) | `invalidDisplayName` | a display name with a control character, not UTF-8, or over 256 bytes |
-| MAIL-3902 | `InvalidHeaderName` | `InvalidMessageException` (Validation) | `invalidHeaderName` | a header name outside 1–76 printable ASCII characters, or with a colon |
-| MAIL-3903 | `InvalidHeaderValue` | `InvalidMessageException` (Validation) | `invalidHeaderValue` | a header value on more than one line, with a control character, or over 900 bytes |
-| MAIL-3904 | `ReservedHeader` | `InvalidMessageException` (Validation) | `reservedHeader` | a header the writer owns, such as `Bcc` |
-| MAIL-3905 | `InvalidSubject` | `InvalidMessageException` (Validation) | `invalidSubject` | a subject on more than one line or not UTF-8 |
-| MAIL-3906 | `InvalidBody` | `InvalidMessageException` (Validation) | `invalidBody` | a body that is not UTF-8 |
-| MAIL-3907 | `InvalidFilename` | `InvalidMessageException` (Validation) | `invalidFilename` | a filename with a path separator or a control character, or `.`, `..` |
-| MAIL-3908 | `InvalidContentType` | `InvalidMessageException` (Validation) | `invalidContentType` | a content type that is not type/subtype |
-| MAIL-3909 | `InvalidContentId` | `InvalidMessageException` (Validation) | `invalidContentId` | a Content-ID that is not `left@right` |
-| MAIL-3910 | `DuplicateContentId` | `InvalidMessageException` (Validation) | `duplicateContentId` | two inline parts with one Content-ID |
-| MAIL-3911 | `NoRecipients` | `InvalidMessageException` (Validation) | `noRecipients` | a message without To, Cc or Bcc |
-| MAIL-3912 | `NoBody` | `InvalidMessageException` (Validation) | `noBody` | a message without a text or an HTML body |
-| MAIL-3913 | `MessageTooLarge` | `InvalidMessageException` (Validation) | `tooLarge` | a message over the writer's limit or the server's SIZE |
-| MAIL-3920 | `InvalidHost` | `MailConfigurationException` (Configuration) | `invalidHost` | a host that is neither a host name nor an IP address |
-| MAIL-3921 | `InvalidPort` | `MailConfigurationException` (Configuration) | `invalidPort` | a port outside 1–65535 |
-| MAIL-3922 | `InvalidTimeout` | `MailConfigurationException` (Configuration) | `invalidTimeout` | a timeout of 0 or less, or over 600 seconds |
-| MAIL-3923 | `InvalidLocalDomain` | `MailConfigurationException` (Configuration) | `invalidLocalDomain` | an EHLO domain that is neither a host name nor an address literal |
-| MAIL-3924 | `PlaintextAuthentication` | `MailConfigurationException` (Configuration) | `plaintextAuthentication` | credentials without TLS to a host that is not this machine |
-| MAIL-3925 | `NoTransports` | `MailConfigurationException` (Configuration) | `noTransports` | a failover without a transport |
-| MAIL-3926 | `NoCommonMechanism` | `MailConfigurationException` (Configuration) | `noCommonMechanism` | a server that offers no mechanism the credentials support |
-| MAIL-3927 | `InvalidLimit` | `MailConfigurationException` (Configuration) | `invalidLimit` | a writer limit under 1024 bytes |
-| MAIL-3928 | `InvalidCredentials` | `MailConfigurationException` (Configuration) | `invalidCredentials` | an empty username or secret, or one with a control character |
-| MAIL-3929 | `InvalidCaFile` | `MailConfigurationException` (Configuration) | `invalidCaFile` | an empty CA file path, or one with a control character |
-| MAIL-3930 | `MalformedReply` | `SmtpProtocolException` (Protocol) | `malformedReply` | a reply line that does not start with a code of 200–599 |
-| MAIL-3931 | `ReplyTooLong` | `SmtpProtocolException` (Protocol) | `tooManyLines`, `lineTooLong` | a reply of more than 100 lines, or a line over 2048 bytes |
-| MAIL-3932 | `InconsistentReply` | `SmtpProtocolException` (Protocol) | `inconsistentReply` | the lines of one reply with different codes |
-| MAIL-3933 | `UnexpectedReply` | `SmtpProtocolException` (Protocol) | `unexpectedReply` | a code RFC 5321 does not allow after a command |
-| MAIL-3940 | `ConnectFailed` | `ConnectionFailedException` (Runtime) | `connectFailed` | no connection to the host and port |
-| MAIL-3941 | `TlsFailed` | `ConnectionFailedException` (Runtime) | `tlsFailed` | a handshake that failed, or a certificate that does not check out |
-| MAIL-3942 | `StartTlsUnavailable` | `ConnectionFailedException` (Runtime) | `startTlsUnavailable` | a server without STARTTLS when the settings require it |
-| MAIL-3943 | `GreetingRefused` | `ConnectionFailedException` (Runtime) | `greetingRefused` | a greeting other than 220 |
-| MAIL-3944 | `ConnectionLost` | `ConnectionFailedException` (Runtime) | `connectionLost` | the connection closed mid-session |
+| MAIL-3900 | `InvalidAddress` | `InvalidAddressException` (Validation) | `malformed` | an address outside the dot-atom form or its lengths |
+| MAIL-3901 | `InvalidDisplayName` | `InvalidDisplayNameException` (Validation) | `malformed` | a display name with a control character, not UTF-8, or over 256 bytes |
+| MAIL-3902 | `InvalidHeaderName` | `InvalidHeaderNameException` (Validation) | `malformed` | a header name outside 1–76 printable ASCII characters, or with a colon |
+| MAIL-3903 | `InvalidHeaderValue` | `InvalidHeaderValueException` (Validation) | `forHeader` | a header value on more than one line, with a control character, or over 900 bytes |
+| MAIL-3904 | `ReservedHeader` | `ReservedHeaderException` (Validation) | `named` | a header the writer owns, such as `Bcc` |
+| MAIL-3905 | `InvalidSubject` | `InvalidSubjectException` (Validation) | `malformed` | a subject on more than one line or not UTF-8 |
+| MAIL-3906 | `InvalidBody` | `InvalidBodyException` (Validation) | `textNotUtf8`, `htmlNotUtf8` | a body that is not UTF-8 |
+| MAIL-3907 | `InvalidFilename` | `InvalidFilenameException` (Validation) | `malformed` | a filename with a path separator or a control character, or `.`, `..` |
+| MAIL-3908 | `InvalidContentType` | `InvalidContentTypeException` (Validation) | `malformed` | a content type that is not type/subtype |
+| MAIL-3909 | `InvalidContentId` | `InvalidContentIdException` (Validation) | `malformed` | a Content-ID that is not `left@right` |
+| MAIL-3910 | `DuplicateContentId` | `DuplicateContentIdException` (Validation) | `shared` | two inline parts with one Content-ID |
+| MAIL-3911 | `NoRecipients` | `NoRecipientsException` (Validation) | `inMessage` | a message without To, Cc or Bcc |
+| MAIL-3912 | `NoBody` | `NoBodyException` (Validation) | `inMessage` | a message without a text or an HTML body |
+| MAIL-3913 | `MessageTooLarge` | `MessageTooLargeException` (Validation) | `beyondServerLimit`, `beyondWriterLimit` | a message over the writer's limit or the server's SIZE |
+| MAIL-3920 | `InvalidHost` | `InvalidHostException` (Configuration) | `malformed` | a host that is neither a host name nor an IP address |
+| MAIL-3921 | `InvalidPort` | `InvalidPortException` (Configuration) | `outOfRange` | a port outside 1–65535 |
+| MAIL-3922 | `InvalidTimeout` | `InvalidTimeoutException` (Configuration) | `outOfRange` | a timeout of 0 or less, or over 600 seconds |
+| MAIL-3923 | `InvalidLocalDomain` | `InvalidLocalDomainException` (Configuration) | `malformed` | an EHLO domain that is neither a host name nor an address literal |
+| MAIL-3924 | `PlaintextAuthentication` | `PlaintextAuthenticationException` (Configuration) | `withoutTls` | credentials without TLS to a host that is not this machine |
+| MAIL-3925 | `NoTransports` | `NoTransportsException` (Configuration) | `inFailover` | a failover without a transport |
+| MAIL-3926 | `NoCommonMechanism` | `NoCommonMechanismException` (Configuration) | `withServer` | a server that offers no mechanism the credentials support |
+| MAIL-3927 | `InvalidLimit` | `InvalidLimitException` (Configuration) | `belowMinimum` | a writer limit under 1024 bytes |
+| MAIL-3928 | `InvalidCredentials` | `InvalidCredentialsException` (Configuration) | `malformed` | an empty username or secret, or one with a control character |
+| MAIL-3929 | `InvalidCaFile` | `InvalidCaFileException` (Configuration) | `malformed` | an empty CA file path, or one with a control character |
+| MAIL-3930 | `MalformedReply` | `MalformedReplyException` (Protocol) | `line` | a reply line that does not start with a code of 200–599 |
+| MAIL-3931 | `ReplyTooLong` | `ReplyTooLongException` (Protocol) | `tooManyLines`, `lineTooLong` | a reply of more than 100 lines, or a line over 2048 bytes |
+| MAIL-3932 | `InconsistentReply` | `InconsistentReplyException` (Protocol) | `codes` | the lines of one reply with different codes |
+| MAIL-3933 | `UnexpectedReply` | `UnexpectedReplyException` (Protocol) | `toCommand` | a code RFC 5321 does not allow after a command |
+| MAIL-3940 | `ConnectFailed` | `ConnectFailedException` (Runtime) | `withError` | no connection to the host and port |
+| MAIL-3941 | `TlsFailed` | `TlsFailedException` (Runtime) | `handshake` | a handshake that failed, or a certificate that does not check out |
+| MAIL-3942 | `StartTlsUnavailable` | `StartTlsUnavailableException` (Runtime) | `notOffered` | a server without STARTTLS when the settings require it |
+| MAIL-3943 | `GreetingRefused` | `GreetingRefusedException` (Runtime) | `withReply` | a greeting other than 220 |
+| MAIL-3944 | `ConnectionLost` | `ConnectionLostException` (Runtime) | `closedByServer` | the connection closed mid-session |
 | MAIL-3950 | `AuthenticationRejected` | `AuthenticationFailedException` (Unauthenticated) | `rejected` | credentials the server refused |
 | MAIL-3955 | `TimedOut` | `SmtpTimeoutException` (DeadlineExceeded) | `after` | no reply within the timeout |
 | MAIL-3960 | `Deferred` | `DeliveryDeferredException` (Runtime) | `byReply` | a 4xx reply to a command |
@@ -394,14 +401,14 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and
 ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record,
 measured on the CI run of the revision, is
-[QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md).
+[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | MAIL 3900–3999 |
@@ -411,7 +418,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 31 public types tagged `@api` are covered: within 2.x, a release does
+The 64 public types tagged `@api` are covered: within 3.x, a release does
 not remove or rename a type, a public method, a public property, a
 constant or an enum case, and does not change a signature in a way that
 breaks a caller (KaririCode Specification 4.6 §32.3). The 7 types tagged
@@ -426,7 +433,7 @@ the writer produces, and performance are not part of it
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; nothing is in
-`require-dev`. Install kcode 1.8.0 once, on PHP 8.4, then:
+`require-dev`. Install kcode 1.9.0 once, on PHP 8.4, then:
 
 ```bash
 composer install    # the runtime dependencies, from composer.lock
@@ -461,6 +468,7 @@ PHP examples of this README, and `kcode docs:verify`, `docs:lint` and
 
 - [SPEC-001: kariricode/email 2.0.0](docs/spec/SPEC-001-email.md)
 - [Architecture decision records](docs/adr) (6)
+- [QD-V480-COMPLIANCE: kariricode/email](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/email](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\Email — Documentation](docs/README.md)
 

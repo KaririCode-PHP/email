@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace KaririCode\Email\Tests\Unit;
 
 use KaririCode\Email\Address;
+use KaririCode\Email\Exception\InvalidAddressException;
+use KaririCode\Email\Exception\InvalidDisplayNameException;
 use KaririCode\Email\Exception\InvalidMessageException;
 use KaririCode\Email\Exception\MailCode;
 use KaririCode\Email\Text;
@@ -90,7 +92,7 @@ final class AddressTest extends TestCase
         $domain = implode('.', [str_repeat('b', 63), str_repeat('c', 63), str_repeat('d', 61)]);
         self::assertSame(254, strlen(new Address(str_repeat('a', 64) . '@' . $domain)->address));
 
-        $this->expectExceptionObject(InvalidMessageException::invalidAddress());
+        $this->expectExceptionObject(InvalidAddressException::malformed());
         new Address(str_repeat('a', 64) . '@' . $domain . 'd');
     }
 
@@ -120,7 +122,7 @@ final class AddressTest extends TestCase
     #[DataProvider('invalidNames')]
     public function aDisplayNameWithAControlCharacterOrBadUtf8IsRefused(string $name): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidDisplayName());
+        $this->expectExceptionObject(InvalidDisplayNameException::malformed());
 
         new Address('ana@example.org', $name);
     }

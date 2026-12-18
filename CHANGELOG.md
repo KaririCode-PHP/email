@@ -6,6 +6,35 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.0] — 2026-12-18
+
+Conformance with KaririCode Specification 4.8.1: one final class per
+failure and one named constructor per rule (ADR-007). Codes, families and
+messages keep their meaning.
+
+### Changed
+
+- **Breaking:** each `MailCode` case has its own final class, whose private
+  constructor fixes the code: 33 classes replace the shared
+  `InvalidMessageException` (3900–3913), `MailConfigurationException`
+  (3920–3929), `SmtpProtocolException` (3930–3933) and
+  `ConnectionFailedException` (3940–3944), which become interfaces of
+  `MailException`, so a `catch` of them keeps working. The README maps
+  every code to its class and named constructors.
+- **Breaking:** no named constructor takes a part of its message:
+  `invalidBody($part)` is `InvalidBodyException::textNotUtf8()` or
+  `htmlNotUtf8()`, and `tooLarge($bytes, $limit, $limitOf)` is
+  `MessageTooLargeException::beyondServerLimit()` or `beyondWriterLimit()`.
+- What varies is typed data on the failure: `$header`, `$contentId`,
+  `$bytes`, `$limit`, `$minimum`, `$command`, `$replyCode`, `$error`; the
+  reply of a refused greeting is `GreetingRefusedException::$reply`.
+- Tests carry `#[Test]` and no `test` prefix (§19.8); `ExceptionShapeTest`
+  and `TestNamesTest` check §8.4 and §19.8.
+
+### Added
+
+- Devkit 1.9.0 in CI, pinned by its SHA-256.
+
 ## [2.0.0] — 2026-12-16
 
 The folders of `src/` follow the project structure of the KaririCode

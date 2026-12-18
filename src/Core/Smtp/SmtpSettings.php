@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\Email\Core\Smtp;
 
+use KaririCode\Email\Exception\InvalidCaFileException;
+use KaririCode\Email\Exception\InvalidHostException;
+use KaririCode\Email\Exception\InvalidLocalDomainException;
+use KaririCode\Email\Exception\InvalidPortException;
+use KaririCode\Email\Exception\InvalidTimeoutException;
 use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\PlaintextAuthenticationException;
 use KaririCode\Email\Text;
 
 /**
@@ -58,15 +64,15 @@ final readonly class SmtpSettings
         public ?string $caFile = null,
     ) {
         if (!self::isHost($host)) {
-            throw MailConfigurationException::invalidHost();
+            throw InvalidHostException::malformed();
         }
 
         if ($port < 1 || $port > 65535) {
-            throw MailConfigurationException::invalidPort();
+            throw InvalidPortException::outOfRange();
         }
 
         if (!($timeoutSeconds > 0.0 && $timeoutSeconds <= self::MAX_TIMEOUT)) {
-            throw MailConfigurationException::invalidTimeout();
+            throw InvalidTimeoutException::outOfRange();
         }
 
         self::checkRest($this);
@@ -108,15 +114,15 @@ final readonly class SmtpSettings
     private static function checkRest(self $settings): void
     {
         if (!self::isLocalDomain($settings->localDomain)) {
-            throw MailConfigurationException::invalidLocalDomain();
+            throw InvalidLocalDomainException::malformed();
         }
 
         if ($settings->credentials !== null && $settings->encryption === Encryption::None && !$settings->isLoopback()) {
-            throw MailConfigurationException::plaintextAuthentication();
+            throw PlaintextAuthenticationException::withoutTls();
         }
 
         if ($settings->caFile !== null && ($settings->caFile === '' || !Text::isLine($settings->caFile))) {
-            throw MailConfigurationException::invalidCaFile();
+            throw InvalidCaFileException::malformed();
         }
     }
 

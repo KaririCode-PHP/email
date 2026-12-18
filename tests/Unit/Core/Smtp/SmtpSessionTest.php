@@ -14,14 +14,21 @@ use KaririCode\Email\Core\Smtp\SmtpSession;
 use KaririCode\Email\Core\Smtp\SmtpSettings;
 use KaririCode\Email\Exception\AuthenticationFailedException;
 use KaririCode\Email\Exception\ConnectionFailedException;
+use KaririCode\Email\Exception\ConnectionLostException;
 use KaririCode\Email\Exception\DeliveryDeferredException;
 use KaririCode\Email\Exception\DeliveryRejectedException;
 use KaririCode\Email\Exception\DeliveryUncertainException;
+use KaririCode\Email\Exception\GreetingRefusedException;
+use KaririCode\Email\Exception\InconsistentReplyException;
 use KaririCode\Email\Exception\InvalidMessageException;
 use KaririCode\Email\Exception\MailCode;
 use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\MalformedReplyException;
+use KaririCode\Email\Exception\ReplyTooLongException;
 use KaririCode\Email\Exception\SmtpProtocolException;
 use KaririCode\Email\Exception\SmtpTimeoutException;
+use KaririCode\Email\Exception\TlsFailedException;
+use KaririCode\Email\Exception\UnexpectedReplyException;
 use KaririCode\Email\Tests\Support\ScriptedConnection;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -80,7 +87,7 @@ final class SmtpSessionTest extends TestCase
     #[Test]
     public function aFailedHandshakeSendsNothingMore(): void
     {
-        $connection = self::script([self::GREETING, ...self::EHLO_BEFORE_TLS, '220 2.0.0 Ready'], tlsFailure: ConnectionFailedException::tlsFailed());
+        $connection = self::script([self::GREETING, ...self::EHLO_BEFORE_TLS, '220 2.0.0 Ready'], tlsFailure: TlsFailedException::handshake());
 
         try {
             new SmtpSession($connection, self::submission())->open();
@@ -122,7 +129,7 @@ final class SmtpSessionTest extends TestCase
         try {
             new SmtpSession(self::script(['554-5.7.1 No service', '554 for you']), self::submission())->open();
             self::fail('opened');
-        } catch (ConnectionFailedException $exception) {
+        } catch (GreetingRefusedException $exception) {
             self::assertNotNull($exception->reply);
             self::assertSame(['5.7.1 No service', 'for you'], $exception->reply->lines);
         }
@@ -339,7 +346,7 @@ final class SmtpSessionTest extends TestCase
     /** @return iterable<string, array{string|Throwable}> */
     public static function failedResets(): iterable
     {
-        yield 'a lost connection' => [ConnectionFailedException::connectionLost()];
+        yield 'a lost connection' => [ConnectionLostException::closedByServer()];
         yield 'a timeout' => [SmtpTimeoutException::after(1.0)];
         yield 'a broken reply' => ['garbage'];
     }
@@ -360,14 +367,14 @@ final class SmtpSessionTest extends TestCase
     {
         yield 'MAIL for good' => [['550 5.7.1 Sender denied'], DeliveryRejectedException::byReply('MAIL', new SmtpReply(550, ['5.7.1 Sender denied']))];
         yield 'MAIL for now' => [['451 4.3.0 Try later'], DeliveryDeferredException::byReply('MAIL', new SmtpReply(451, ['4.3.0 Try later']))];
-        yield 'MAIL with a code out of place' => [['354 What?'], SmtpProtocolException::unexpectedReply('MAIL', 354)];
+        yield 'MAIL with a code out of place' => [['354 What?'], UnexpectedReplyException::toCommand('MAIL', 354)];
         yield 'MAIL with 500' => [['500 Syntax error'], DeliveryRejectedException::byReply('MAIL', new SmtpReply(500, ['Syntax error']))];
         yield 'MAIL with 400' => [['400 Try later'], DeliveryDeferredException::byReply('MAIL', new SmtpReply(400, ['Try later']))];
-        yield 'MAIL with 399' => [['399 What?'], SmtpProtocolException::unexpectedReply('MAIL', 399)];
+        yield 'MAIL with 399' => [['399 What?'], UnexpectedReplyException::toCommand('MAIL', 399)];
         yield 'DATA for good' => [['250 OK', '250 OK', '554 5.5.1 No valid recipients'], DeliveryRejectedException::byReply('DATA', new SmtpReply(554, ['5.5.1 No valid recipients']))];
         yield 'the data for good' => [['250 OK', '250 OK', '354 Go', '552 5.3.4 Too big'], DeliveryRejectedException::byReply('DATA', new SmtpReply(552, ['5.3.4 Too big']))];
         yield 'the data for now' => [['250 OK', '250 OK', '354 Go', '451 4.7.1 Greylisted'], DeliveryDeferredException::byReply('DATA', new SmtpReply(451, ['4.7.1 Greylisted']))];
-        yield 'the data with a code out of place' => [['250 OK', '250 OK', '354 Go', '354 Again'], SmtpProtocolException::unexpectedReply('DATA', 354)];
+        yield 'the data with a code out of place' => [['250 OK', '250 OK', '354 Go', '354 Again'], UnexpectedReplyException::toCommand('DATA', 354)];
     }
 
     /** @param list<string> $replies */
@@ -383,9 +390,9 @@ final class SmtpSessionTest extends TestCase
     /** @return iterable<string, array{Throwable}> */
     public static function lostAfterTheData(): iterable
     {
-        yield 'the connection' => [ConnectionFailedException::connectionLost()];
+        yield 'the connection' => [ConnectionLostException::closedByServer()];
         yield 'the time' => [SmtpTimeoutException::after(30.0)];
-        yield 'the reply' => [SmtpProtocolException::malformedReply()];
+        yield 'the reply' => [MalformedReplyException::line()];
     }
 
     #[Test]
@@ -404,9 +411,9 @@ final class SmtpSessionTest extends TestCase
     #[Test]
     public function aWriteThatFailsDuringTheDataIsAPlainConnectionFailure(): void
     {
-        $connection = self::script(['250 OK', '250 OK', '354 Go'], writeFailure: ConnectionFailedException::connectionLost());
+        $connection = self::script(['250 OK', '250 OK', '354 Go'], writeFailure: ConnectionLostException::closedByServer());
 
-        $this->expectExceptionObject(ConnectionFailedException::connectionLost());
+        $this->expectExceptionObject(ConnectionLostException::closedByServer());
 
         self::session($connection)->deliver(new Address('a@example.org'), [new Address('b@example.org')], "Subject: x\r\n\r\nbody\r\n", self::capabilities());
     }
@@ -428,7 +435,7 @@ final class SmtpSessionTest extends TestCase
         self::session($connection)->quit();
         self::assertSame('QUIT', $connection->commands());
 
-        foreach ([ConnectionFailedException::connectionLost(), SmtpTimeoutException::after(1.0), 'garbage'] as $outcome) {
+        foreach ([ConnectionLostException::closedByServer(), SmtpTimeoutException::after(1.0), 'garbage'] as $outcome) {
             $connection = self::script([$outcome]);
             self::session($connection)->quit();
             self::assertSame(0, $connection->remaining());
@@ -474,7 +481,7 @@ final class SmtpSessionTest extends TestCase
     #[DataProvider('malformedReplies')]
     public function aReplyLineMustStartWithAThreeDigitCode(string $line): void
     {
-        $this->expectExceptionObject(SmtpProtocolException::malformedReply());
+        $this->expectExceptionObject(MalformedReplyException::line());
 
         new SmtpSession(self::script([$line]), SmtpSettings::unencrypted())->open();
     }
@@ -482,7 +489,7 @@ final class SmtpSessionTest extends TestCase
     #[Test]
     public function theLinesOfOneReplyShareTheirCode(): void
     {
-        $this->expectExceptionObject(SmtpProtocolException::inconsistentReply());
+        $this->expectExceptionObject(InconsistentReplyException::codes());
 
         new SmtpSession(self::script(['220-mx', '250 ESMTP']), SmtpSettings::unencrypted())->open();
     }
@@ -494,7 +501,7 @@ final class SmtpSessionTest extends TestCase
         $connection = self::script([self::GREETING, ...$lines, '250 last']);
         self::assertNull(new SmtpSession($connection, SmtpSettings::unencrypted())->open()->sizeLimit(), '100 lines are read');
 
-        $this->expectExceptionObject(SmtpProtocolException::tooManyLines(100));
+        $this->expectExceptionObject(ReplyTooLongException::tooManyLines(100));
         new SmtpSession(self::script([self::GREETING, ...$lines, '250-x', '250 last']), SmtpSettings::unencrypted())->open();
     }
 

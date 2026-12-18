@@ -7,7 +7,9 @@ namespace KaririCode\Email\Tests\Unit\Core\Smtp;
 use Exception;
 use KaririCode\Email\Core\Smtp\AuthMechanism;
 use KaririCode\Email\Core\Smtp\SmtpCredentials;
+use KaririCode\Email\Exception\InvalidCredentialsException;
 use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\NoCommonMechanismException;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -44,7 +46,7 @@ final class SmtpCredentialsTest extends TestCase
     #[Test]
     public function aPasswordIsNeverSentAsAToken(): void
     {
-        $this->expectExceptionObject(MailConfigurationException::noCommonMechanism());
+        $this->expectExceptionObject(NoCommonMechanismException::withServer());
 
         SmtpCredentials::password('ana', self::SECRET)->responses(AuthMechanism::XOAuth2);
     }
@@ -52,7 +54,7 @@ final class SmtpCredentialsTest extends TestCase
     #[Test]
     public function aTokenIsNeverSentAsAPassword(): void
     {
-        $this->expectExceptionObject(MailConfigurationException::noCommonMechanism());
+        $this->expectExceptionObject(NoCommonMechanismException::withServer());
 
         SmtpCredentials::oauth2('ana', 'token')->responses(AuthMechanism::Plain);
     }
@@ -77,7 +79,7 @@ final class SmtpCredentialsTest extends TestCase
                 $factory($username, $secret);
                 self::fail('accepted');
             } catch (MailConfigurationException $exception) {
-                self::assertEquals(MailConfigurationException::invalidCredentials(), $exception);
+                self::assertEquals(InvalidCredentialsException::malformed(), $exception);
             }
         }
     }

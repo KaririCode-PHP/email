@@ -10,10 +10,18 @@ use KaririCode\Email\Exception\ConnectionFailedException;
 use KaririCode\Email\Exception\DeliveryDeferredException;
 use KaririCode\Email\Exception\DeliveryRejectedException;
 use KaririCode\Email\Exception\DeliveryUncertainException;
+use KaririCode\Email\Exception\GreetingRefusedException;
+use KaririCode\Email\Exception\InconsistentReplyException;
 use KaririCode\Email\Exception\InvalidMessageException;
 use KaririCode\Email\Exception\MailConfigurationException;
+use KaririCode\Email\Exception\MalformedReplyException;
+use KaririCode\Email\Exception\MessageTooLargeException;
+use KaririCode\Email\Exception\NoCommonMechanismException;
+use KaririCode\Email\Exception\ReplyTooLongException;
 use KaririCode\Email\Exception\SmtpProtocolException;
 use KaririCode\Email\Exception\SmtpTimeoutException;
+use KaririCode\Email\Exception\StartTlsUnavailableException;
+use KaririCode\Email\Exception\UnexpectedReplyException;
 
 /**
  * The SMTP dialog on one connection: the greeting, EHLO, STARTTLS and EHLO
@@ -59,14 +67,14 @@ final readonly class SmtpSession
         $greeting = $this->read();
 
         if ($greeting->code !== 220) {
-            throw ConnectionFailedException::greetingRefused($greeting);
+            throw GreetingRefusedException::withReply($greeting);
         }
 
         $capabilities = $this->ehlo();
 
         if ($this->settings->encryption === Encryption::StartTls) {
             if (!$capabilities->has('STARTTLS')) {
-                throw ConnectionFailedException::startTlsUnavailable();
+                throw StartTlsUnavailableException::notOffered();
             }
 
             $this->expect(line: 'STARTTLS', code: 220, command: 'STARTTLS');
@@ -95,7 +103,7 @@ final readonly class SmtpSession
         $limit = $capabilities->sizeLimit();
 
         if ($limit !== null && strlen($raw) > $limit) {
-            throw InvalidMessageException::tooLarge(bytes: strlen($raw), limit: $limit, limitOf: 'the server');
+            throw MessageTooLargeException::beyondServerLimit(bytes: strlen($raw), limit: $limit);
         }
 
         $this->expect(line: 'MAIL FROM:<' . $sender->address . '>' . ($limit === null ? '' : ' SIZE=' . strlen($raw)), code: 250, command: 'MAIL');
@@ -215,15 +223,15 @@ final readonly class SmtpSession
 
         do {
             if (count($lines) === self::MAX_REPLY_LINES) {
-                throw SmtpProtocolException::tooManyLines(self::MAX_REPLY_LINES);
+                throw ReplyTooLongException::tooManyLines(self::MAX_REPLY_LINES);
             }
 
             if (preg_match('/\A(?<code>[2-5]\d\d)(?:(?<separator>[ -])(?<text>.*))?\z/', $this->connection->readLine(), $match) !== 1) {
-                throw SmtpProtocolException::malformedReply();
+                throw MalformedReplyException::line();
             }
 
             if ($code !== null && (int) $match['code'] !== $code) {
-                throw SmtpProtocolException::inconsistentReply();
+                throw InconsistentReplyException::codes();
             }
 
             $code = (int) $match['code'];
@@ -244,7 +252,7 @@ final readonly class SmtpSession
             }
         }
 
-        throw MailConfigurationException::noCommonMechanism();
+        throw NoCommonMechanismException::withServer();
     }
 
     private static function failure(string $command, SmtpReply $reply): DeliveryRejectedException|DeliveryDeferredException|SmtpProtocolException
@@ -252,7 +260,7 @@ final readonly class SmtpSession
         return match (true) {
             $reply->code >= 500 => DeliveryRejectedException::byReply($command, $reply),
             $reply->code >= 400 => DeliveryDeferredException::byReply($command, $reply),
-            default => SmtpProtocolException::unexpectedReply($command, $reply->code),
+            default => UnexpectedReplyException::toCommand($command, $reply->code),
         };
     }
 }
