@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Adopt signed KaririCode DevKit 1.14.0 and its first-party cognitive complexity rule
+  (Specification 4.10.1, §13, E-099), replacing the abandoned dependency without
+  changing the remaining locked tools or existing quality thresholds. No runtime
+  changes.
+
 ## [3.0.0] — 2026-12-18
 
 Conformance with KaririCode Specification 4.8.1: one final class per
