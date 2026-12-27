@@ -173,29 +173,43 @@ final class SpecConformanceTest extends TestCase
         $found = [];
 
         foreach (self::types() as $type) {
-            foreach (self::ownMethods($type) as $method) {
-                $name = $type->getShortName() . '::' . $method->getName();
-                $short = $method->getName();
-
-                if (preg_match('/^get(?:[A-Z_]|$)/', $short) === 1 && $method->getNumberOfParameters() === 0) {
-                    $found[] = $name . ': zero-argument getter (§18)';
-                }
-
-                if (preg_match('/^set[A-Z]/', $short) === 1) {
-                    $found[] = $name . ': setter (§18)';
-                }
-
-                if (in_array(strtolower($short), ['toarray', 'fromarray', 'jsonserialize'], true)) {
-                    $found[] = $name . ': serializes itself (§18)';
-                }
-
-                if (str_starts_with($short, '__') && $short !== '__construct') {
-                    $found[] = $name . ': magic method (§29.2)';
-                }
-            }
+            array_push($found, ...self::forbiddenMethods($type));
         }
 
         self::assertSame([], $found);
+    }
+
+    /**
+     * @param ReflectionClass<object> $type
+     *
+     * @return list<string>
+     */
+    private static function forbiddenMethods(ReflectionClass $type): array
+    {
+        $found = [];
+
+        foreach (self::ownMethods($type) as $method) {
+            $name = $type->getShortName() . '::' . $method->getName();
+            $short = $method->getName();
+
+            if (preg_match('/^get(?:[A-Z_]|$)/', $short) === 1 && $method->getNumberOfParameters() === 0) {
+                $found[] = $name . ': zero-argument getter (§18)';
+            }
+
+            if (preg_match('/^set[A-Z]/', $short) === 1) {
+                $found[] = $name . ': setter (§18)';
+            }
+
+            if (in_array(strtolower($short), ['toarray', 'fromarray', 'jsonserialize'], true)) {
+                $found[] = $name . ': serializes itself (§18)';
+            }
+
+            if (str_starts_with($short, '__') && $short !== '__construct') {
+                $found[] = $name . ': magic method (§29.2)';
+            }
+        }
+
+        return $found;
     }
 
     #[Test]
