@@ -21,6 +21,9 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `composer.json` declares the error code range, MAIL 3900–3999, in
+  `extra.kariricode.error-code-range`.
+
 - The tests that inject a fault into a security path are in the group
   `fail-closed`, which `composer security` runs.
 

@@ -481,7 +481,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
-The error codes are MAIL 3900–3999 ([Errors](#errors)). The ASVS 5.0 requirements, one by one, with the tests behind them:
+The error codes are MAIL 3900–3999 (`error-code-range` in `composer.json`; [Errors](#errors)). The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility

@@ -58,7 +58,8 @@
                 "version": "5.0",
                 "level": 1
             },
-            "spec": "4.8.1"
+            "spec": "4.8.1",
+            "error-code-range": "MAIL 3900–3999"
         },
         "branch-alias": {
             "dev-main": "3.x-dev"

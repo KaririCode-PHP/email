@@ -41,6 +41,15 @@ final class CodeBlockRegistryTest extends TestCase
     }
 
     #[Test]
+    public function theManifestDeclaresTheBlockOfTheTable(): void
+    {
+        $block = MailCode::block();
+        $manifest = (string) file_get_contents(__DIR__ . '/../../composer.json');
+
+        self::assertStringContainsString('"error-code-range": "' . MailCode::prefix() . " {$block->first}–{$block->last}\"", $manifest);
+    }
+
+    #[Test]
     public function codesFollowTheDocumentedLayout(): void
     {
         $ranges = [
