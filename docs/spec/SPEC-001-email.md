@@ -175,8 +175,9 @@ StreamConnectorTest).
 `SmtpProtocolException` (MAIL_3933),
 each carrying the command (SmtpSessionTest).
 
-6.2. A refused recipient MUST be followed by `RSET`, and the exception
-names its position among the recipients (SmtpSessionTest).
+6.2. A `RCPT` answered with anything but 250 or 251 MUST be followed by
+`RSET`. For a 5xx the exception names the position of the recipient among the
+recipients (SmtpSessionTest).
 
 6.3. A failure while the reply to the data is awaited MUST throw
 `DeliveryUncertainException` (MAIL_3970) with the failure chained

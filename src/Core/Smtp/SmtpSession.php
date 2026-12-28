@@ -114,7 +114,7 @@ final readonly class SmtpSession
             if ($reply->code !== 250 && $reply->code !== 251) {
                 $this->reset();
 
-                throw $reply->isTransient() ? DeliveryDeferredException::byReply('RCPT', $reply) : DeliveryRejectedException::recipient(position: $index + 1, count: count($recipients), reply: $reply);
+                throw $reply->code >= 500 ? DeliveryRejectedException::recipient(position: $index + 1, count: count($recipients), reply: $reply) : self::failure('RCPT', $reply);
             }
         }
 

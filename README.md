@@ -328,8 +328,8 @@ echo str_ends_with($message->raw, "Linha 2=20\r\n") ? 'no trailing space' : 'tra
 ## Limits
 
 - One refused recipient refuses the message for all of them: nothing is sent,
-  and the exception gives the position of the recipient. Send one message per
-  person when the addresses do not depend on each other
+  and after a 5xx reply the exception gives the position of the recipient. Send
+  one message per person when the addresses do not depend on each other
   ([ADR-004](docs/adr/ADR-004-delivery-outcomes-and-failover.md)).
 - Each `send()` writes a new `Message-ID` and `Date`, a retry included, so a
   server cannot recognize a message that you send again after an uncertain

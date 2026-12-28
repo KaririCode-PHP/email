@@ -13,6 +13,12 @@ follows [Semantic Versioning](https://semver.org/).
   handshake (RFC 3207 §6). Every earlier version is affected with
   `Encryption::StartTls`, the default; `Encryption::Implicit` is not.
 
+### Fixed
+
+- A recipient answered with a code that is neither 250, 251, 4xx nor 5xx ends
+  in `UnexpectedReplyException` (MAIL_3933), as SPEC-001 §6.1 says, and no
+  longer in `DeliveryRejectedException`.
+
 ### Changed
 
 - Allow kariricode/exception 3.x alongside the supported 2.x versions.

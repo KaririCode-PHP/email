@@ -343,6 +343,30 @@ final class SmtpSessionTest extends TestCase
         self::assertStringEndsWith('|RSET', $connection->commands());
     }
 
+    /** @return iterable<string, array{int}> */
+    public static function codesOutOfPlaceForARecipient(): iterable
+    {
+        yield 'another 2xx' => [252];
+        yield '354' => [354];
+        yield '399' => [399];
+    }
+
+    #[Test]
+    #[DataProvider('codesOutOfPlaceForARecipient')]
+    public function aRecipientAnsweredWithACodeOutOfPlaceIsAProtocolFailure(int $code): void
+    {
+        $connection = self::script(['250 OK', $code . ' What?', '250 Flushed']);
+
+        try {
+            self::session($connection)->deliver(new Address('a@example.org'), [new Address('b@example.org')], "x\r\n", self::capabilities());
+            self::fail('delivered');
+        } catch (UnexpectedReplyException $exception) {
+            self::assertSame(['RCPT', $code], [$exception->command, $exception->replyCode]);
+        }
+
+        self::assertStringEndsWith('|RCPT TO:<b@example.org>|RSET', $connection->commands());
+    }
+
     /** @return iterable<string, array{string|Throwable}> */
     public static function failedResets(): iterable
     {
