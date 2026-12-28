@@ -17,6 +17,7 @@ use KaririCode\Email\Exception\PlaintextAuthenticationException;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -97,6 +98,7 @@ final class SmtpSettingsTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidHosts')]
     public function anythingElseIsRefused(string $host): void
     {
@@ -137,59 +139,82 @@ final class SmtpSettingsTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{string, bool}> */
+    /** @return iterable<string, array{string}> */
     public static function localDomains(): iterable
     {
-        yield 'a name' => ['client.example.org', true];
-        yield 'an IPv4 literal' => ['[192.0.2.1]', true];
-        yield 'an IPv6 literal' => ['[IPv6:2001:db8::1]', true];
-        yield 'IPv6 without its tag' => ['[2001:db8::1]', true];
-        yield 'a bad literal' => ['[999.0.0.1]', false];
-        yield 'a bare address' => ['192.0.2.1', true];
-        yield 'a space' => ['client example', false];
-        yield 'empty' => ['', false];
-        yield 'a command after it' => ["client\r\nMAIL FROM:<x@y>", false];
-        yield 'a name of 253' => [implode('.', array_fill(0, 3, str_repeat('a', 63))) . '.' . str_repeat('b', 61), true];
-        yield 'a name of 254' => [implode('.', array_fill(0, 3, str_repeat('a', 63))) . '.' . str_repeat('b', 62), false];
+        yield 'a name' => ['client.example.org'];
+        yield 'an IPv4 literal' => ['[192.0.2.1]'];
+        yield 'an IPv6 literal' => ['[IPv6:2001:db8::1]'];
+        yield 'IPv6 without its tag' => ['[2001:db8::1]'];
+        yield 'a bare address' => ['192.0.2.1'];
+        yield 'a name of 253' => [implode('.', array_fill(0, 3, str_repeat('a', 63))) . '.' . str_repeat('b', 61)];
     }
 
     #[Test]
     #[DataProvider('localDomains')]
-    public function theLocalDomainIsANameOrAnAddressLiteral(string $domain, bool $valid): void
+    public function theLocalDomainIsANameOrAnAddressLiteral(string $domain): void
     {
-        if (!$valid) {
-            $this->expectExceptionObject(InvalidLocalDomainException::malformed());
-        }
-
         self::assertSame($domain, new SmtpSettings('h', localDomain: $domain)->localDomain);
     }
 
-    /** @return iterable<string, array{string, bool}> */
+    /** @return iterable<string, array{string}> */
+    public static function invalidLocalDomains(): iterable
+    {
+        yield 'a bad literal' => ['[999.0.0.1]'];
+        yield 'a space' => ['client example'];
+        yield 'empty' => [''];
+        yield 'a command after it' => ["client\r\nMAIL FROM:<x@y>"];
+        yield 'a name of 254' => [implode('.', array_fill(0, 3, str_repeat('a', 63))) . '.' . str_repeat('b', 62)];
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    #[DataProvider('invalidLocalDomains')]
+    public function aLocalDomainThatCouldCarryACommandIsRefused(string $domain): void
+    {
+        $this->expectExceptionObject(InvalidLocalDomainException::malformed());
+
+        new SmtpSettings('h', localDomain: $domain);
+    }
+
+    /** @return iterable<string, array{string}> */
     public static function loopbacks(): iterable
     {
-        yield 'localhost' => ['localhost', true];
-        yield 'LOCALHOST' => ['LOCALHOST', true];
-        yield '127.0.0.1' => ['127.0.0.1', true];
-        yield '127.1.2.3' => ['127.1.2.3', true];
-        yield '::1' => ['::1', true];
-        yield '128.0.0.1' => ['128.0.0.1', false];
-        yield 'localhost.example.org' => ['localhost.example.org', false];
-        yield '10.0.0.1' => ['10.0.0.1', false];
+        yield 'localhost' => ['localhost'];
+        yield 'LOCALHOST' => ['LOCALHOST'];
+        yield '127.0.0.1' => ['127.0.0.1'];
+        yield '127.1.2.3' => ['127.1.2.3'];
+        yield '::1' => ['::1'];
     }
 
     #[Test]
     #[DataProvider('loopbacks')]
-    public function credentialsGoInTheClearOnlyToThisMachine(string $host, bool $loopback): void
+    public function credentialsMayStayOnThisMachineWithoutTls(string $host): void
     {
-        $settings = new SmtpSettings($host, 25, Encryption::None);
-        self::assertSame($loopback, $settings->isLoopback());
+        $settings = new SmtpSettings($host, 25, Encryption::None, SmtpCredentials::password('ana', 'secret'));
 
-        if (!$loopback) {
-            $this->expectExceptionObject(PlaintextAuthenticationException::withoutTls());
-        }
+        self::assertTrue($settings->isLoopback());
+        self::assertNotNull($settings->credentials);
+    }
 
-        $withCredentials = new SmtpSettings($host, 25, Encryption::None, SmtpCredentials::password('ana', 'secret'));
-        self::assertNotNull($withCredentials->credentials);
+    /** @return iterable<string, array{string}> */
+    public static function otherMachines(): iterable
+    {
+        yield '128.0.0.1' => ['128.0.0.1'];
+        yield 'localhost.example.org' => ['localhost.example.org'];
+        yield '10.0.0.1' => ['10.0.0.1'];
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    #[DataProvider('otherMachines')]
+    public function credentialsGoInTheClearOnlyToThisMachine(string $host): void
+    {
+        self::assertFalse(new SmtpSettings($host, 25, Encryption::None)->isLoopback());
+
+        $this->expectExceptionObject(PlaintextAuthenticationException::withoutTls());
+
+        new SmtpSettings($host, 25, Encryption::None, SmtpCredentials::password('ana', 'secret'));
     }
 
     #[Test]

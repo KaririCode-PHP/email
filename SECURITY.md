@@ -84,7 +84,8 @@ and V12.
   interface; and `ext-openssl`.
 - `composer.lock` is committed. `composer security` validates the manifest,
   audits the runtime lock and the toolchain lock (`.kcode/composer.lock`)
-  for advisories, and scans the tree for secrets.
+  for advisories, scans the tree for secrets and runs the fail-closed tests:
+  hostile input or a fault in a security path must end in a refusal.
 - `composer sbom` writes a CycloneDX document; CI keeps it as a build
   artifact.
 - CI installs kcode with a verified checksum, pins every action by its full

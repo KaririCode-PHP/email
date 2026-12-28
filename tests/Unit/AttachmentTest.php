@@ -11,6 +11,7 @@ use KaririCode\Email\Exception\InvalidFilenameException;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +60,7 @@ final class AttachmentTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidFilenames')]
     public function anUnsafeFilenameIsRefused(string $filename): void
     {
@@ -68,6 +70,7 @@ final class AttachmentTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidFilenames')]
     public function anUnsafeFilenameIsRefusedForAnInlinePartToo(string $filename): void
     {
@@ -99,6 +102,7 @@ final class AttachmentTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidContentTypes')]
     public function aContentTypeThatIsNotTypeSlashSubtypeIsRefused(string $contentType): void
     {
@@ -108,6 +112,7 @@ final class AttachmentTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidContentTypes')]
     public function anInlinePartChecksItsContentTypeToo(string $contentType): void
     {
@@ -138,6 +143,7 @@ final class AttachmentTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidContentIds')]
     public function aContentIdThatIsNotAMessageIdIsRefused(string $contentId): void
     {

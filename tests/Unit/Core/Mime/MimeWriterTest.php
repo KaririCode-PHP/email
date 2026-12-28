@@ -23,6 +23,7 @@ use KaririCode\Email\Tests\Support\Messages;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -137,6 +138,7 @@ final class MimeWriterTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theCheckBeforeEncodingCountsBothBodiesAndTheAttachments(): void
     {
         $email = new Email(new Address('a@example.org'))->withTo(new Address('b@example.org'))
@@ -174,6 +176,7 @@ final class MimeWriterTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function contentOverTheLimitIsRefusedBeforeAnyEncoding(): void
     {
         $email = Messages::simple()->withAttachment(Attachment::file(str_repeat('a', 2000), 'a.bin'));
@@ -188,6 +191,7 @@ final class MimeWriterTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aMessageThatGrowsOverTheLimitOnceEncodedIsRefused(): void
     {
         $email = Messages::simple()->withAttachment(Attachment::file(str_repeat('a', 1500), 'a.bin'));

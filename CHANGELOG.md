@@ -21,6 +21,9 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The tests that inject a fault into a security path are in the group
+  `fail-closed`, which `composer security` runs.
+
 - Allow kariricode/exception 3.x alongside the supported 2.x versions.
 
 - Adopt signed KaririCode DevKit 1.14.2 and its first-party cognitive complexity rule

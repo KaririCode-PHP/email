@@ -12,6 +12,7 @@ use KaririCode\Email\Exception\MailCode;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -74,6 +75,7 @@ final class AddressTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidAddresses')]
     public function anInvalidAddressIsRefused(string $address): void
     {
@@ -119,6 +121,7 @@ final class AddressTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidNames')]
     public function aDisplayNameWithAControlCharacterOrBadUtf8IsRefused(string $name): void
     {

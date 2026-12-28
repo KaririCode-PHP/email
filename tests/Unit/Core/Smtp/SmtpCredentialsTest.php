@@ -13,6 +13,7 @@ use KaririCode\Email\Exception\NoCommonMechanismException;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,7 @@ final class SmtpCredentialsTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aPasswordIsNeverSentAsAToken(): void
     {
         $this->expectExceptionObject(NoCommonMechanismException::withServer());
@@ -52,6 +54,7 @@ final class SmtpCredentialsTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aTokenIsNeverSentAsAPassword(): void
     {
         $this->expectExceptionObject(NoCommonMechanismException::withServer());
@@ -71,6 +74,7 @@ final class SmtpCredentialsTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalid')]
     public function emptyOrMultilineCredentialsAreRefused(string $username, string $secret): void
     {
@@ -105,6 +109,7 @@ final class SmtpCredentialsTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function credentialsCannotBeSerialized(): void
     {
         $this->expectException(Exception::class);

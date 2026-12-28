@@ -24,6 +24,7 @@ use KaririCode\Email\SentMessage;
 use KaririCode\Email\Tests\Support\ScriptedTransport;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -79,6 +80,7 @@ final class FailoverTransportTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('failuresAnotherServerCannotFix')]
     public function aFailureOfTheMessageItselfStopsAtOnce(Throwable $failure): void
     {

@@ -154,6 +154,7 @@ final class StreamConnectorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('untrustedServers')]
     public function aCertificateThatDoesNotCheckOutEndsTheConnection(string $mode, Encryption $encryption, bool $withCaFile, string $host): void
     {
@@ -212,6 +213,7 @@ final class StreamConnectorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aServerThatNeverGreetsTimesOut(): void
     {
         $server = $this->start('silent');
@@ -238,6 +240,7 @@ final class StreamConnectorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aReplyLineWithoutAnEndIsCutAt2048Bytes(): void
     {
         $server = $this->start('long-line');

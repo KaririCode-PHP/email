@@ -11,6 +11,7 @@ use KaririCode\Email\Header;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ final class HeaderTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidNames')]
     public function anInvalidNameIsRefused(string $name): void
     {
@@ -65,6 +67,7 @@ final class HeaderTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('reservedNames')]
     public function aFieldTheWriterOwnsIsRefused(string $name): void
     {
@@ -89,6 +92,7 @@ final class HeaderTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('injections')]
     public function aValueThatCouldStartAnotherHeaderIsRefused(string $value): void
     {
