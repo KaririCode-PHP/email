@@ -535,7 +535,7 @@ PHP examples of this README, and `kcode docs:verify`, `docs:lint` and
 
 ## Documentation
 
-- [SPEC-001: kariricode/email 2.0.0](docs/spec/SPEC-001-email.md)
+- [SPEC-001: kariricode/email 3.x](docs/spec/SPEC-001-email.md)
 - [Architecture decision records](docs/adr) (7)
 - [QD-V480-COMPLIANCE: kariricode/email](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/email](docs/quality/QD-V460-COMPLIANCE.md)

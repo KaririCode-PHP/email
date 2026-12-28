@@ -1,8 +1,8 @@
-# SPEC-001 — kariricode/email 2.0.0
+# SPEC-001 — kariricode/email 3.x
 
 **Status:** Accepted
 **Date:** 2026-12-16
-**Specification:** KaririCode Specification 4.6.0, ARFA 1.3 level 1
+**Specification:** KaririCode Specification 4.8.1, ARFA 1.3 level 1
 
 The normative behaviour of the package. "MUST" and "MUST NOT" are used as in
 RFC 2119; each rule names the test class that checks it.

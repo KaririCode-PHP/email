@@ -62,8 +62,8 @@ Out of scope, by design:
 
 ## ASVS 5.0 requirement map
 
-The target is level 1; rows above it are listed because the package exists
-for them. ASVS verifies applications, so each row names what the package
+The package declares level 1; rows above it are listed because the package
+exists for them. ASVS verifies applications, so each row names what the package
 does and what stays with the application. The requirement text is
 summarized here; the authoritative wording is in
 [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0), chapters V1
