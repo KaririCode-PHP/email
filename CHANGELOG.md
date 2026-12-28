@@ -17,7 +17,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 - A recipient answered with a code that is neither 250, 251, 4xx nor 5xx ends
   in `UnexpectedReplyException` (MAIL_3933), as SPEC-001 §6.1 says, and no
-  longer in `DeliveryRejectedException`.
+  longer in `DeliveryRejectedException`. `FailoverTransport` therefore tries the
+  next server.
 - A server that answers the message data with a 3xx code ends the send in
   `DeliveryUncertainException` (MAIL_3970), and no longer in
   `UnexpectedReplyException`. `FailoverTransport` therefore stops: it sent the
@@ -27,16 +28,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 - `composer.json` declares the error code range, MAIL 3900–3999, in
   `extra.kariricode.error-code-range`.
-
 - The tests that inject a fault into a security path are in the group
   `fail-closed`, which `composer security` runs.
-
-- Allow kariricode/exception 3.x alongside the supported 2.x versions.
-
-- Adopt signed KaririCode DevKit 1.14.2 and its first-party cognitive complexity rule
-  (Specification 4.10.3, §13, E-099), replacing the abandoned dependency without
-  changing the remaining locked tools or existing quality thresholds. No runtime
-  changes.
+- `kariricode/exception` 3.x is accepted as well as 2.1.2 and later 2.x releases.
+- Development only: KaririCode DevKit 1.14.2 runs the gates, and its own cognitive
+  complexity check replaces an abandoned dependency. The limits are unchanged.
 
 ### Documentation
 
