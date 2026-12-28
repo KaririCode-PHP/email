@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-28
+
 ### Security
 
 - A STARTTLS connection ends with `TlsFailedException` (MAIL_3941) before the
@@ -26,13 +28,21 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **`kariricode/exception` ^3.0 is required.** 2.x is no longer accepted, because its support ends.
+  Exception 3.0 changes no class, family, code or message of the exceptions of this package. Only code that
+  uses `InvalidCodeBlockException`, `InvalidErrorCodeTableException` or `InvalidFailureException` of
+  `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
+  built by a named constructor. See its
+  [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
 - `composer.json` declares the error code range, MAIL 3900–3999, in
   `extra.kariricode.error-code-range`.
 - The tests that inject a fault into a security path are in the group
   `fail-closed`, which `composer security` runs.
-- `kariricode/exception` 3.x is accepted as well as 2.1.2 and later 2.x releases.
-- Development only: KaririCode DevKit 1.14.2 runs the gates, and its own cognitive
+- Development only: KaririCode DevKit 1.15.0 runs the gates, and its own cognitive
   complexity check replaces an abandoned dependency. The limits are unchanged.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ### Documentation
 
@@ -135,7 +145,9 @@ First release.
 - ADR-001 to ADR-006, SPEC-001, the documentation index, the quality record
   QD-V460-COMPLIANCE, SECURITY.md with the threat model and the ASVS map.
 
-[Unreleased]: https://github.com/KaririCode-PHP/email/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/KaririCode-PHP/email/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/KaririCode-PHP/email/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/KaririCode-PHP/email/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/KaririCode-PHP/email/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/KaririCode-PHP/email/releases/tag/v1.0.1
 [1.0.0]: https://github.com/KaririCode-PHP/email/releases/tag/v1.0.0

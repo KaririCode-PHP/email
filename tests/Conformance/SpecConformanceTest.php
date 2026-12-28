@@ -430,14 +430,14 @@ final class SpecConformanceTest extends TestCase
         $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(
-            ['php' => '^8.4', 'ext-openssl' => '*', 'kariricode/exception' => '^2.1.2 || ^3.0', 'psr/clock' => '^1.0'],
+            ['php' => '^8.4', 'ext-openssl' => '*', 'kariricode/exception' => '^3.0', 'psr/clock' => '^1.0'],
             $composer['require'],
             'Spec §31: TLS from ext-openssl (ADR-003), the families and the MAIL block of kariricode/exception 2.1.2 (ADR-006), the clock of PSR-20 (ADR-002)',
         );
         self::assertArrayNotHasKey('require-dev', $composer, 'the toolchain comes from devkit.php');
         self::assertSame(['version' => '1.3', 'level' => 1], $composer['extra']['kariricode']['arfa'], '§29.3 G4');
         self::assertSame(['version' => '5.0', 'level' => 1], $composer['extra']['kariricode']['asvs'], '§29.3 G4');
-        self::assertSame('4.8.1', $composer['extra']['kariricode']['spec'], 'E-044');
+        self::assertSame('4.11.0', $composer['extra']['kariricode']['spec'], 'E-044');
     }
 
     #[Test]

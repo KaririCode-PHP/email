@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Immutable email messages, a 7-bit MIME writer and an SMTP transport that always verifies TLS.
 
@@ -119,7 +119,7 @@ between email and webhooks for each recipient.
 
 ## Requirements
 
-PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^2.1.2 || ^3.0 (the family
+PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^3.0 (the family
 bases and the MAIL block of codes, which 2.1.2 registers) and `psr/clock`
 ^1.0 (the Date header).
 
@@ -378,7 +378,7 @@ echo str_ends_with($message->raw, "Linha 2=20\r\n") ? 'no trailing space' : 'tra
 | `tests` | 34 | Unit, Integration (a PHP SMTP server in a child process, plain and TLS), Conformance |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
-results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
+results: [QD-V4110](docs/quality/QD-V4110-COMPLIANCE.md). Working on the
 package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 [SECURITY.md](SECURITY.md).
 
@@ -389,7 +389,7 @@ application ── Email ─▶ Transport::send()
                           ├─ SmtpTransport ─▶ MimeWriter ─▶ SmtpSession ─▶ StreamConnector ─▶ SMTP server
                           ├─ FailoverTransport ─▶ [SmtpTransport, SmtpTransport, …]
                           └─ InMemoryTransport (tests)
-kariricode/exception ^2.1.2 || ^3.0   family bases · MAIL 3900–3999
+kariricode/exception ^3.0   family bases · MAIL 3900–3999
 psr/clock ^1.0                the Date header
 ```
 
@@ -473,11 +473,11 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 
@@ -489,7 +489,7 @@ The error codes are MAIL 3900–3999 (`error-code-range` in `composer.json`; [Er
 The 64 public types tagged `@api` are covered: within 3.x, a release does
 not remove or rename a type, a public method, a public property, a
 constant or an enum case, and does not change a signature in a way that
-breaks a caller (KaririCode Specification 4.6 §32.3). The 7 types tagged
+breaks a caller (KaririCode Specification 4.11.0 §32.3). The 7 types tagged
 `@internal` are implementation: other packages do not use them, and they
 may change in any release. The promise also covers the codes of `MailCode`
 and the outcome each SMTP reply leads to. Message texts, the exact bytes
@@ -537,6 +537,7 @@ PHP examples of this README, and `kcode docs:verify`, `docs:lint` and
 
 - [SPEC-001: kariricode/email 3.x](docs/spec/SPEC-001-email.md)
 - [Architecture decision records](docs/adr) (7)
+- [QD-V4110-COMPLIANCE: kariricode/email 3.1.0](docs/quality/QD-V4110-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/email](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/email](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\Email — Documentation](docs/README.md)

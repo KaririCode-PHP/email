@@ -1,6 +1,6 @@
 # KaririCode\Email — Documentation
 
-Where each decision about `kariricode/email` is written down, and how to verify it. The package follows KaririCode Specification 4.8.1 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
+Where each decision about `kariricode/email` is written down, and how to verify it. The package follows KaririCode Specification 4.11.0 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
 
 ## Architecture
 
@@ -41,6 +41,7 @@ Where each decision about `kariricode/email` is written down, and how to verify 
 | [ADR-006](adr/ADR-006-exceptions-and-the-mail-code-block.md) | Which family each exception belongs to, and how the MAIL block is laid out |
 | [ADR-007](adr/ADR-007-one-class-per-failure.md) | Why each code has its own final class and each rule its own named constructor, and which names a catch keeps |
 | [SPEC-001](spec/SPEC-001-email.md) | Normative behaviour: the types, the rules of the message, the output of the writer, the SMTP dialog, the outcomes |
+| [QD-V4110-COMPLIANCE](quality/QD-V4110-COMPLIANCE.md) | Gate results of 3.1.0 against Specification 4.11.0 |
 | [QD-V480](quality/QD-V480-COMPLIANCE.md) | Specification 4.8.1 gate evidence, with its status |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Specification 4.6.0 gate evidence, with its status |
 | [SECURITY](../SECURITY.md) | How to report a vulnerability; the threat model and the ASVS map |
