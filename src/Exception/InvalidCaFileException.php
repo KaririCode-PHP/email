@@ -23,7 +23,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: settings whose CA file is an empty path throw malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Exception\InvalidCaFileException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     new SmtpSettings('smtp.example.org', caFile: '');
+ * } catch (InvalidCaFileException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidCaFile);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

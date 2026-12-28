@@ -25,10 +25,20 @@ use KaririCode\Email\SentMessage;
  *
  * Example:
  *
- *     function notify(Transport $transport, Email $email): string
- *     {
- *         return $transport->send($email)->messageId;
- *     }
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Transport\InMemoryTransport;
+ * use KaririCode\Email\Core\Transport\Transport;
+ * use KaririCode\Email\Email;
+ *
+ * $notify = static fn (Transport $transport, Email $email): string => $transport->send($email)->messageId;
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new InMemoryTransport();
+ *
+ * assert($notify($transport, $email) === $transport->messages[0]->messageId);
+ * ```
  *
  * References: ADR-004.
  *

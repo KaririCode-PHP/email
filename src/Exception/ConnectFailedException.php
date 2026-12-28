@@ -23,7 +23,22 @@ use KaririCode\Exception\RuntimeException;
  *
  * Side effects: none.
  *
- * Example: a host that refuses port 587 throws withError(111).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\StreamConnector;
+ * use KaririCode\Email\Exception\ConnectFailedException;
+ *
+ * $settings = SmtpSettings::unencrypted('127.0.0.1', 1);   // nothing listens on port 1
+ *
+ * try {
+ *     new StreamConnector()->connect($settings);
+ * } catch (ConnectFailedException $refused) {
+ *     assert($refused->error > 0);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

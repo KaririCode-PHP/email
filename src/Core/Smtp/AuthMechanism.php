@@ -19,7 +19,15 @@ namespace KaririCode\Email\Core\Smtp;
  *
  * Example:
  *
- *     SmtpCredentials::password('ana', $password)->mechanisms();   // [Plain, Login]
+ * ```php
+ * use KaririCode\Email\Core\Smtp\AuthMechanism;
+ * use KaririCode\Email\Core\Smtp\SmtpCredentials;
+ *
+ * $credentials = SmtpCredentials::oauth2('ana@example.org', 'ya29.access-token');
+ *
+ * assert($credentials->mechanisms() === [AuthMechanism::XOAuth2]);
+ * assert(AuthMechanism::XOAuth2->value === 'XOAUTH2');
+ * ```
  *
  * References: RFC 4954 (SMTP AUTH); RFC 4616 (PLAIN); RFC 7628 (OAuth
  * bearer in SASL); ADR-003.

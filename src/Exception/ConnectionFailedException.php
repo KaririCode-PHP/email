@@ -22,11 +22,22 @@ namespace KaririCode\Email\Exception;
  *
  * Example:
  *
- *     try {
- *         $transport->send($email);
- *     } catch (ConnectionFailedException) {
- *         $outbox->retryLater($email);
- *     }
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\StreamConnector;
+ * use KaririCode\Email\Exception\ConnectionFailedException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * $settings = SmtpSettings::unencrypted('127.0.0.1', 1);   // nothing listens on port 1
+ *
+ * try {
+ *     new StreamConnector()->connect($settings);
+ * } catch (ConnectionFailedException $refused) {
+ *     // another attempt, or another server, may work
+ *     assert($refused->errorCode === MailCode::ConnectFailed);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-006, ADR-007.
  *

@@ -23,7 +23,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: settings with a timeout of 0 seconds throw outOfRange().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Exception\InvalidTimeoutException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     new SmtpSettings('smtp.example.org', timeoutSeconds: 0);
+ * } catch (InvalidTimeoutException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidTimeout);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

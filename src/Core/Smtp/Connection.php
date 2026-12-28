@@ -24,8 +24,31 @@ use KaririCode\Email\Exception\SmtpTimeoutException;
  *
  * Example:
  *
- *     $connection = new StreamConnector()->connect($settings);
- *     $connection->readLine();   // "220 smtp.example.org ESMTP"
+ * ```php
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = ['220 smtp.example.org ESMTP'];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $connection = $server->connect(SmtpSettings::unencrypted());
+ * assert($connection->readLine() === '220 smtp.example.org ESMTP');
+ * $connection->close();
+ * ```
  *
  * References: RFC 5321 §2.3.8 (lines) and §4.5.3.1.5 (reply length);
  * RFC 3207; ADR-003.

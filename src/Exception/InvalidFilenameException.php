@@ -24,8 +24,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `Attachment::fromString('x', '../etc/passwd', 'text/plain')`
- * throws malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Attachment;
+ * use KaririCode\Email\Exception\InvalidFilenameException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     Attachment::file('secret', '../etc/passwd', 'text/plain');
+ * } catch (InvalidFilenameException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidFilename);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

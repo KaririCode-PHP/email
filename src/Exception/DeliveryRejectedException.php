@@ -23,8 +23,48 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     // the server answers the second RCPT with "550 5.1.1 User unknown"
- *     // [MAIL_3965] The server rejected recipient 2 of 3 with 550 5.1.1.
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\DeliveryRejectedException;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = [
+ *                 '220 ready',
+ *                 '250 ok',
+ *                 '250 ok',
+ *                 '550 5.1.1 User unknown',
+ *                 '250 reset',
+ *             ];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new SmtpTransport(SmtpSettings::unencrypted(), connector: $server);
+ *
+ * try {
+ *     $transport->send($email);
+ * } catch (DeliveryRejectedException $refused) {
+ *     assert(str_contains($refused->getMessage(), 'recipient 1 of 1 with 550 5.1.1'));
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: RFC 5321 §4.2.1; RFC 3463; kariricode/exception
  * ValidationException; ADR-004; ADR-006.

@@ -23,8 +23,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: an inline attachment with the content id "logo" throws
- * malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Attachment;
+ * use KaririCode\Email\Exception\InvalidContentIdException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     Attachment::inline('png bytes', 'logo', 'image/png');
+ * } catch (InvalidContentIdException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidContentId);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

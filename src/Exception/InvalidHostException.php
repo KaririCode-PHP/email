@@ -23,7 +23,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new SmtpSettings('smtp example.com')` throws malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Exception\InvalidHostException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     new SmtpSettings('smtp example.org');
+ * } catch (InvalidHostException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidHost);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

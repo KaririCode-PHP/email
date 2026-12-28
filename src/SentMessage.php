@@ -19,8 +19,18 @@ namespace KaririCode\Email;
  *
  * Example:
  *
- *     $sent = $transport->send($email);
- *     $sent->messageId;   // "<3f9c…@example.org>"
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Transport\InMemoryTransport;
+ * use KaririCode\Email\Email;
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $sent = new InMemoryTransport()->send($email);
+ *
+ * assert(str_ends_with($sent->messageId, '@example.org>'));
+ * assert($sent->recipients[0]->address === 'ana@example.net');
+ * ```
  *
  * References: RFC 5322 §3.6.4 (Message-ID); RFC 5321 §3.3 (the envelope);
  * ADR-004.

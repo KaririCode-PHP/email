@@ -30,10 +30,19 @@ use KaririCode\Email\Exception\InvalidSubjectException;
  *
  * Example:
  *
- *     $email = new Email(new Address('noreply@example.org', 'Example'), 'Your order 42')
- *         ->withTo(new Address('ana@example.net', 'Ana Souza'))
- *         ->withText("Hello, Ana.\nYour order has shipped.")
- *         ->withHtml('<p>Hello, Ana.</p><p>Your order has shipped.</p>');
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Email;
+ *
+ * $email = new Email(new Address('noreply@example.org', 'Example'), 'Your order 42')
+ *     ->withTo(new Address('ana@example.net', 'Ana Souza'))
+ *     ->withBcc(new Address('archive@example.org'))
+ *     ->withText("Hello, Ana.\nYour order has shipped.")
+ *     ->withHtml('<p>Hello, Ana.</p><p>Your order has shipped.</p>');
+ *
+ * assert(count($email->recipients()) === 2);
+ * assert($email->sender()->address === 'noreply@example.org');
+ * ```
  *
  * References: RFC 5322 §3.6; RFC 5321 §3.3 (the envelope); RFC 2046 §5.1
  * (multipart); ADR-001.

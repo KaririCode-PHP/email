@@ -33,8 +33,13 @@ use Override;
  *
  * Example:
  *
- *     MailCode::NoRecipients->value;   // 3911
- *     MailCode::prefix();              // "MAIL"
+ * ```php
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * assert(MailCode::NoRecipients->value === 3911);
+ * assert(MailCode::prefix() === 'MAIL');
+ * assert(MailCode::block()->first === 3900);
+ * ```
  *
  * References: kariricode/exception CODE-BLOCKS.md (3900–3999, MAIL); ADR-006.
  *

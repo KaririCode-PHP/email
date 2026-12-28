@@ -19,7 +19,16 @@ namespace KaririCode\Email\Core\Smtp;
  *
  * Example:
  *
- *     new SmtpSettings('smtp.example.org', 465, Encryption::Implicit, $credentials);
+ * ```php
+ * use KaririCode\Email\Core\Smtp\Encryption;
+ * use KaririCode\Email\Core\Smtp\SmtpCredentials;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ *
+ * $credentials = SmtpCredentials::password('ana', 's3cret');
+ * $settings = new SmtpSettings('smtp.example.org', 465, Encryption::Implicit, $credentials);
+ *
+ * assert($settings->encryption === Encryption::Implicit);
+ * ```
  *
  * References: RFC 3207 (STARTTLS); RFC 8314 §3.3 (implicit TLS for
  * submission); ADR-003.

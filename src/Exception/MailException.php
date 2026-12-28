@@ -23,11 +23,17 @@ use Throwable;
  *
  * Example:
  *
- *     try {
- *         $transport->send($email);
- *     } catch (MailException $e) {
- *         $logger->error($e->getMessage());   // "[MAIL_3960] The server deferred RCPT ..."
- *     }
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Exception\MailException;
+ *
+ * try {
+ *     new Address('not an address');
+ * } catch (MailException $refused) {
+ *     assert(str_starts_with($refused->getMessage(), '[MAIL_3900]'));
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: kariricode/exception ErrorCode; ADR-006.
  *

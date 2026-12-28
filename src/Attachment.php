@@ -28,9 +28,16 @@ use KaririCode\Email\Exception\InvalidMessageException;
  *
  * Example:
  *
- *     $report = Attachment::file($pdfBytes, 'report-2026-12.pdf', 'application/pdf');
- *     $logo = Attachment::inline($pngBytes, 'logo@example.org', 'image/png');
- *     // the HTML body shows it with <img src="cid:logo@example.org">
+ * ```php
+ * use KaririCode\Email\Attachment;
+ *
+ * $report = Attachment::file('%PDF-1.7 ...', 'report-2026-12.pdf', 'application/pdf');
+ * $logo = Attachment::inline("\x89PNG...", 'logo@example.org', 'image/png');
+ * // the HTML body shows the logo with <img src="cid:logo@example.org">
+ *
+ * assert(!$report->isInline());
+ * assert($logo->isInline());
+ * ```
  *
  * References: RFC 2183 (Content-Disposition); RFC 2392 (cid:); RFC 2231
  * (non-ASCII filenames); RFC 6838 §4.2; CWE-22; ADR-001; ADR-005.

@@ -23,7 +23,20 @@ use Override;
  *
  * Example:
  *
- *     $connection = new StreamConnector()->connect(SmtpSettings::unencrypted('127.0.0.1', 1025));
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\StreamConnector;
+ *
+ * $server = stream_socket_server('tcp://127.0.0.1:0');   // stands in for the SMTP server
+ * $port = (int) substr((string) strrchr(stream_socket_get_name($server, false), ':'), 1);
+ *
+ * $connection = new StreamConnector()->connect(SmtpSettings::unencrypted('127.0.0.1', $port));
+ * $peer = stream_socket_accept($server);
+ * fwrite($peer, "220 smtp.example.org ESMTP\r\n");
+ *
+ * assert($connection->readLine() === '220 smtp.example.org ESMTP');
+ * $connection->close();
+ * ```
  *
  * References: RFC 7817 §3; RFC 8996 (TLS 1.0 and 1.1 retired); PHP manual,
  * SSL context options; ADR-003.

@@ -23,8 +23,23 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: two inline images with the content id logo@example.com throw
- * shared('logo@example.com').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Attachment;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\DuplicateContentIdException;
+ *
+ * $logo = Attachment::inline('png bytes', 'logo@example.org', 'image/png');
+ *
+ * try {
+ *     new Email(new Address('shop@example.org'), attachments: [$logo, $logo]);
+ * } catch (DuplicateContentIdException $refused) {
+ *     assert($refused->contentId === 'logo@example.org');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

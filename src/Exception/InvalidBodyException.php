@@ -23,8 +23,23 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `$email->withText("\xff")` throws textNotUtf8().
- * `$email->withHtml("\xff")` throws htmlNotUtf8().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\InvalidBodyException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42');
+ *
+ * try {
+ *     $email->withText("\xff");   // not UTF-8
+ * } catch (InvalidBodyException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidBody);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

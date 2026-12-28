@@ -23,7 +23,19 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new MimeWriter(maxBytes: 10)` throws belowMinimum($minimum).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Mime\MimeWriter;
+ * use KaririCode\Email\Exception\InvalidLimitException;
+ *
+ * try {
+ *     new MimeWriter(maxBytes: 10);
+ * } catch (InvalidLimitException $refused) {
+ *     assert($refused->minimum === MimeWriter::MIN_MAX_BYTES);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

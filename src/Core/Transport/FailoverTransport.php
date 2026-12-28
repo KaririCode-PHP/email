@@ -34,8 +34,40 @@ use Override;
  *
  * Example:
  *
- *     $transport = new FailoverTransport(new SmtpTransport($primary), new SmtpTransport($backup));
- *     $transport->send($email);   // the backup only when the primary failed over
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Core\Transport\FailoverTransport;
+ * use KaririCode\Email\Core\Transport\InMemoryTransport;
+ * use KaririCode\Email\Email;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = ['421 4.3.2 Shutting down'];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $primary = new SmtpTransport(SmtpSettings::unencrypted(), connector: $server);
+ * $backup = new InMemoryTransport();
+ *
+ * new FailoverTransport($primary, $backup)->send($email);
+ * assert(count($backup->emails) === 1);
+ * ```
  *
  * References: ADR-004.
  *

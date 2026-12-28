@@ -27,8 +27,15 @@ use SensitiveParameterValue;
  *
  * Example:
  *
- *     $credentials = SmtpCredentials::password('ana@example.org', getenv('SMTP_PASSWORD'));
- *     print_r($credentials);   // the username, never the password
+ * ```php
+ * use KaririCode\Email\Core\Smtp\AuthMechanism;
+ * use KaririCode\Email\Core\Smtp\SmtpCredentials;
+ *
+ * $credentials = SmtpCredentials::password('ana@example.org', 's3cret-password');
+ *
+ * assert($credentials->mechanisms() === [AuthMechanism::Plain, AuthMechanism::Login]);
+ * assert(!str_contains(print_r($credentials, true), 's3cret-password'));
+ * ```
  *
  * References: RFC 4616 §2 (PLAIN); RFC 4954; Google, OAuth 2.0 mechanism
  * (XOAUTH2); CWE-532; ADR-003.

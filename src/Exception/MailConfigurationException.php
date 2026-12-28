@@ -27,11 +27,19 @@ namespace KaririCode\Email\Exception;
  *
  * Example:
  *
- *     try {
- *         $settings = new SmtpSettings($host, $port);
- *     } catch (MailConfigurationException $e) {
- *         exit($e->getMessage());
- *     }
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Exception\MailCode;
+ * use KaririCode\Email\Exception\MailConfigurationException;
+ *
+ * try {
+ *     new SmtpSettings('smtp.example.org', 70_000);
+ * } catch (MailConfigurationException $refused) {
+ *     // the same settings fail the same way: fix them
+ *     assert($refused->errorCode === MailCode::InvalidPort);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-006, ADR-007.
  *
