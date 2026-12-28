@@ -120,7 +120,7 @@ between email and webhooks for each recipient.
 ## Requirements
 
 PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^3.0 (the family
-bases and the MAIL block of codes, which 2.1.2 registers) and `psr/clock`
+bases and the registry of the MAIL block of codes) and `psr/clock`
 ^1.0 (the Date header).
 
 ## Installation
