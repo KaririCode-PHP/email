@@ -70,7 +70,7 @@ left. This package closes each of them where it starts.
 
 ## Requirements
 
-PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^2.1.2 (the family
+PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^2.1.2 || ^3.0 (the family
 bases and the MAIL block of codes, which 2.1.2 registers) and `psr/clock`
 ^1.0 (the Date header).
 
@@ -317,7 +317,7 @@ application ── Email ─▶ Transport::send()
                           ├─ SmtpTransport ─▶ MimeWriter ─▶ SmtpSession ─▶ StreamConnector ─▶ SMTP server
                           ├─ FailoverTransport ─▶ [SmtpTransport, SmtpTransport, …]
                           └─ InMemoryTransport (tests)
-kariricode/exception ^2.1.2   family bases · MAIL 3900–3999
+kariricode/exception ^2.1.2 || ^3.0   family bases · MAIL 3900–3999
 psr/clock ^1.0                the Date header
 ```
 
@@ -433,7 +433,7 @@ the writer produces, and performance are not part of it
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; nothing is in
-`require-dev`. Install kcode 1.14.0 once, on PHP 8.4, then:
+`require-dev`. Install kcode 1.14.2 once, on PHP 8.4, then:
 
 ```bash
 composer install    # the runtime dependencies, from composer.lock
