@@ -333,7 +333,7 @@ echo str_ends_with($message->raw, "Linha 2=20\r\n") ? 'no trailing space' : 'tra
   ([ADR-004](docs/adr/ADR-004-delivery-outcomes-and-failover.md)).
 - Each `send()` writes a new `Message-ID` and `Date`, a retry included, so a
   server cannot recognize a message that you send again after an uncertain
-  outcome.
+  outcome ([ADR-002](docs/adr/ADR-002-seven-bit-mime-output.md)).
 - A message accepted by the server is not yet delivered to the mailbox: bounces
   come back later, by email, to the envelope sender.
 - The timeout bounds the connection and each read or write, not the whole send,
