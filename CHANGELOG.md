@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- A STARTTLS connection ends with `TlsFailedException` (MAIL_3941) before the
+  handshake when the server's side sends anything between its reply and the
+  handshake (RFC 3207 §6). Every earlier version is affected with
+  `Encryption::StartTls`, the default; `Encryption::Implicit` is not.
+
 ### Changed
 
 - Allow kariricode/exception 3.x alongside the supported 2.x versions.

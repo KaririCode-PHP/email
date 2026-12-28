@@ -7,7 +7,8 @@ namespace KaririCode\Email\Exception;
 use KaririCode\Exception\RuntimeException;
 
 /**
- * A TLS handshake with the SMTP server that failed.
+ * A TLS handshake with the SMTP server that failed, or that was not started
+ * because the server had sent plain text ahead of it.
  *
  * One final class per failure (KaririCode Specification 4.8.1 §8.4,
  * ADR-007): family Runtime, code 3941 (MailCode::TlsFailed). Its private

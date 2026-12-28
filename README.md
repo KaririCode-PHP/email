@@ -446,7 +446,7 @@ Every exception implements `MailException`; `InvalidMessageException`,
 | MAIL-3932 | `InconsistentReply` | `InconsistentReplyException` (Protocol) | `codes` | the lines of one reply with different codes |
 | MAIL-3933 | `UnexpectedReply` | `UnexpectedReplyException` (Protocol) | `toCommand` | a code RFC 5321 does not allow after a command |
 | MAIL-3940 | `ConnectFailed` | `ConnectFailedException` (Runtime) | `withError` | no connection to the host and port |
-| MAIL-3941 | `TlsFailed` | `TlsFailedException` (Runtime) | `handshake` | a handshake that failed, or a certificate that does not check out |
+| MAIL-3941 | `TlsFailed` | `TlsFailedException` (Runtime) | `handshake` | a handshake that failed, a certificate that does not check out, or plain text sent ahead of the handshake |
 | MAIL-3942 | `StartTlsUnavailable` | `StartTlsUnavailableException` (Runtime) | `notOffered` | a server without STARTTLS when the settings require it |
 | MAIL-3943 | `GreetingRefused` | `GreetingRefusedException` (Runtime) | `withReply` | a greeting other than 220 |
 | MAIL-3944 | `ConnectionLost` | `ConnectionLostException` (Runtime) | `closedByServer` | the connection closed mid-session |

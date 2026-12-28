@@ -134,8 +134,10 @@ with MAIL_3941 (StreamConnectorTest).
 5.2. The session reads the greeting, which MUST be 220 (MAIL_3943), and
 says `EHLO` with the local domain. With `Encryption::StartTls` the EHLO
 reply MUST list STARTTLS (MAIL_3942); the client sends `STARTTLS`, expects
-220, starts TLS and says `EHLO` again, and only the second reply counts
-(SmtpSessionTest).
+220, starts TLS and says `EHLO` again, and only the second reply counts.
+When the server sent anything after the 220 and before the handshake, the
+connection MUST end before the handshake (MAIL_3941) (SmtpSessionTest,
+StreamConnectorTest).
 
 5.3. With credentials, the client uses the first of their mechanisms that
 the server lists after `AUTH`: PLAIN then LOGIN for a password, XOAUTH2 for

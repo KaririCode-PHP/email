@@ -15,8 +15,11 @@ use Override;
  * A Connection over a PHP stream socket. Reads and writes honour the
  * timeout set on the stream; a read that waits longer, or a write that
  * stalls, ends in SmtpTimeoutException, and a socket closed by either side in
- * ConnectionFailedException. PHP's own warnings about the socket are kept
- * out of the application's error handler: the exceptions say what failed.
+ * ConnectionFailedException. startTls() refuses a server that already sent
+ * more than its reply to STARTTLS: text received before the handshake is
+ * never read as if it had come over TLS. PHP's own warnings about the socket
+ * are kept out of the application's error handler: the exceptions say what
+ * failed.
  *
  * Preconditions: built by StreamConnector with a connected stream whose
  * context carries the TLS options of the settings.
@@ -30,8 +33,8 @@ use Override;
  *
  *     $connection = new StreamConnector()->connect($settings);   // a StreamConnection
  *
- * References: RFC 5321 §4.5.3.1.5; PHP manual, stream_socket_enable_crypto;
- * ADR-003.
+ * References: RFC 5321 §4.5.3.1.5; RFC 3207 §4.2 and §6; PHP manual,
+ * stream_socket_enable_crypto; ADR-003.
  *
  * @see https://www.php.net/manual/en/function.stream-socket-enable-crypto.php
  *
@@ -102,6 +105,12 @@ final class StreamConnection implements Connection
     public function startTls(): void
     {
         $this->ensureOpen();
+
+        // PHP hands out what it buffered before TLS after the handshake too, so nothing may be left.
+        if (stream_get_meta_data($this->stream)['unread_bytes'] > 0) {
+            throw TlsFailedException::handshake();
+        }
+
         set_error_handler(static fn(): bool => true);
 
         try {

@@ -10,12 +10,19 @@ namespace KaririCode\Email\Tests\Support;
  * writes what it received to a JSON transcript.
  *
  * Modes: plain (AUTH without TLS, for a loopback client), starttls,
- * implicit (TLS from the first byte), close (greets, then hangs up),
- * long-line (a greeting with no line end) and silent (never greets).
+ * starttls-early (plain text after the reply to STARTTLS), starttls-old
+ * (TLS 1.1 and nothing newer), implicit (TLS from the first byte), close
+ * (greets, then hangs up), long-line (a greeting with no line end) and
+ * silent (never greets).
  */
 final class FakeSmtpServer
 {
     private const int CRYPTO = STREAM_CRYPTO_METHOD_TLSv1_2_SERVER | STREAM_CRYPTO_METHOD_TLSv1_3_SERVER;
+
+    private const int OLD_CRYPTO = STREAM_CRYPTO_METHOD_TLSv1_1_SERVER;
+
+    /** What starttls-early sends in the same write as its reply to STARTTLS. */
+    private const string EARLY = "\r\n250-localhost\r\n250 AUTH LOGIN";
 
     /** @var list<string> */
     private array $commands = [];
@@ -36,7 +43,14 @@ final class FakeSmtpServer
     public static function main(array $arguments): int
     {
         $mode = $arguments[1] ?? 'plain';
-        $context = stream_context_create(['ssl' => ['local_cert' => $arguments[3] ?? '', 'local_pk' => $arguments[4] ?? '', 'crypto_method' => self::CRYPTO]]);
+        $tls = ['local_cert' => $arguments[3] ?? '', 'local_pk' => $arguments[4] ?? '', 'crypto_method' => self::CRYPTO];
+
+        if ($mode === 'starttls-old') {
+            // OpenSSL 3 signs a TLS 1.1 handshake only at security level 0.
+            $tls = ['ciphers' => 'DEFAULT@SECLEVEL=0', 'crypto_method' => self::OLD_CRYPTO] + $tls;
+        }
+
+        $context = stream_context_create(['ssl' => $tls]);
         $server = stream_socket_server(($mode === 'implicit' ? 'tls' : 'tcp') . '://127.0.0.1:0', $errorCode, $errorText, STREAM_SERVER_BIND | STREAM_SERVER_LISTEN, $context);
 
         if ($server === false) {
@@ -100,9 +114,9 @@ final class FakeSmtpServer
                 return true;
 
             case 'STARTTLS':
-                $this->send('220 2.0.0 Ready to start TLS');
+                $this->send('220 2.0.0 Ready to start TLS' . ($this->mode === 'starttls-early' ? self::EARLY : ''));
                 set_error_handler(static fn(): bool => true);
-                $this->tls = stream_socket_enable_crypto($this->client, true, self::CRYPTO) === true;
+                $this->tls = stream_socket_enable_crypto($this->client, true, $this->mode === 'starttls-old' ? self::OLD_CRYPTO : self::CRYPTO) === true;
                 restore_error_handler();
 
                 return $this->tls;
@@ -135,7 +149,7 @@ final class FakeSmtpServer
     {
         $keywords = ['localhost'];
 
-        if ($this->mode === 'starttls' && !$this->tls) {
+        if (str_starts_with($this->mode, 'starttls') && !$this->tls) {
             $keywords[] = 'STARTTLS';
         }
 

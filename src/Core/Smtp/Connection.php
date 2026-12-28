@@ -16,7 +16,9 @@ use KaririCode\Email\Exception\SmtpTimeoutException;
  *
  * Preconditions: write() sends every byte or throws; readLine() returns one
  * line without its CRLF or throws; startTls() verifies the server's
- * certificate for the host of the settings; close() may be called twice.
+ * certificate for the host of the settings, and throws when the server sent
+ * anything after its reply to STARTTLS (RFC 3207 §6); close() may be called
+ * twice.
  *
  * Thread-safety: a connection belongs to one session at a time.
  *
@@ -65,7 +67,7 @@ interface Connection
     /** @throws ConnectionFailedException|SmtpTimeoutException|SmtpProtocolException */
     public function readLine(): string;
 
-    /** @throws ConnectionFailedException when the handshake or the certificate check fails */
+    /** @throws ConnectionFailedException when the handshake or the certificate check fails, or plain text is left unread before it */
     public function startTls(): void;
 
     public function close(): void;
