@@ -27,8 +27,14 @@ use KaririCode\Email\Exception\InvalidMessageException;
  *
  * Example:
  *
- *     $address = new Address('ana@example.org', 'Ana Souza');
- *     $address->domain();   // "example.org"
+ * ```php
+ * use KaririCode\Email\Address;
+ *
+ * $address = new Address('ana@example.org', 'Ana Souza');
+ *
+ * assert($address->domain() === 'example.org');
+ * assert($address->sameMailbox(new Address('ana@EXAMPLE.ORG')));
+ * ```
  *
  * References: RFC 5322 §3.4 and §3.2.3; RFC 5321 §4.1.2 and §4.5.3.1;
  * RFC 5890 (A-labels); ADR-001.

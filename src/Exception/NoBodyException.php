@@ -23,7 +23,24 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: sending an Email without a body throws inMessage().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Mime\MimeWriter;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\MailCode;
+ * use KaririCode\Email\Exception\NoBodyException;
+ *
+ * $email = new Email(new Address('shop@example.org'), to: [new Address('ana@example.net')]);
+ *
+ * try {
+ *     new MimeWriter()->write($email);
+ * } catch (NoBodyException $refused) {
+ *     assert($refused->errorCode === MailCode::NoBody);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

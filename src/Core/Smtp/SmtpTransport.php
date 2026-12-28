@@ -36,8 +36,46 @@ use Override;
  *
  * Example:
  *
- *     $transport = new SmtpTransport(SmtpSettings::submission('smtp.example.org', $credentials));
- *     $sent = $transport->send($email);   // SentMessage, or one of the exceptions below
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Email;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = [
+ *                 '220 ready',
+ *                 '250 ok',
+ *                 '250 ok',
+ *                 '250 ok',
+ *                 '354 go ahead',
+ *                 '250 queued',
+ *                 '221 bye',
+ *             ];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new SmtpTransport(SmtpSettings::unencrypted(), connector: $server);
+ * $sent = $transport->send($email);
+ *
+ * assert($sent->sender->address === 'shop@example.org');
+ * assert($sent->bytes > 0);
+ * ```
  *
  * References: RFC 5321; RFC 6409; RFC 3207; RFC 4954; ADR-003; ADR-004.
  *

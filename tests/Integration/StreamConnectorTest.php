@@ -33,6 +33,7 @@ use KaririCode\Email\Tests\Support\TestCertificate;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -153,6 +154,7 @@ final class StreamConnectorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('untrustedServers')]
     public function aCertificateThatDoesNotCheckOutEndsTheConnection(string $mode, Encryption $encryption, bool $withCaFile, string $host): void
     {
@@ -165,6 +167,32 @@ final class StreamConnectorTest extends TestCase
         } catch (ConnectionFailedException $exception) {
             self::assertSame(MailCode::TlsFailed, $exception->errorCode);
         }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function unsafeUpgrades(): iterable
+    {
+        yield 'plain text sent ahead of the handshake' => ['starttls-early'];
+        yield 'TLS 1.1 and nothing newer' => ['starttls-old'];
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    #[DataProvider('unsafeUpgrades')]
+    public function anUnsafeStartTlsUpgradeEndsBeforeTheCredentials(string $mode): void
+    {
+        $server = $this->start($mode);
+
+        try {
+            new SmtpTransport($this->settings($server, Encryption::StartTls), Messages::writer())->send(Messages::simple());
+            self::fail('sent');
+        } catch (ConnectionFailedException $exception) {
+            self::assertSame(MailCode::TlsFailed, $exception->errorCode);
+        }
+
+        $transcript = $server->transcript();
+        self::assertSame(['EHLO localhost', 'STARTTLS'], $transcript['commands']);
+        self::assertFalse($transcript['tls']);
     }
 
     #[Test]
@@ -185,6 +213,7 @@ final class StreamConnectorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aServerThatNeverGreetsTimesOut(): void
     {
         $server = $this->start('silent');
@@ -211,6 +240,7 @@ final class StreamConnectorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aReplyLineWithoutAnEndIsCutAt2048Bytes(): void
     {
         $server = $this->start('long-line');

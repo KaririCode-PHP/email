@@ -23,8 +23,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `Attachment::fromString('x', 'a.pdf', 'pdf')` throws
- * malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Attachment;
+ * use KaririCode\Email\Exception\InvalidContentTypeException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     Attachment::file('%PDF-1.7', 'invoice.pdf', 'pdf');
+ * } catch (InvalidContentTypeException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidContentType);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

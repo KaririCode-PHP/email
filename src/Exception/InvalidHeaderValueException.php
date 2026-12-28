@@ -24,8 +24,19 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: a value with a line break makes `new Header('X-Trace', $value)`
- * throw forHeader('X-Trace').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Exception\InvalidHeaderValueException;
+ * use KaririCode\Email\Header;
+ *
+ * try {
+ *     new Header('X-Trace', "a1\r\nBcc: eve@example.org");
+ * } catch (InvalidHeaderValueException $refused) {
+ *     assert($refused->header === 'X-Trace');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

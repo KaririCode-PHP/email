@@ -33,9 +33,19 @@ use KaririCode\Email\Text;
  *
  * Example:
  *
- *     SmtpSettings::submission('smtp.example.org', SmtpCredentials::password('ana', $password));
- *     SmtpSettings::implicitTls('smtp.example.org', $credentials);
- *     SmtpSettings::unencrypted('127.0.0.1', 1025);   // a local catcher such as Mailpit
+ * ```php
+ * use KaririCode\Email\Core\Smtp\Encryption;
+ * use KaririCode\Email\Core\Smtp\SmtpCredentials;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ *
+ * $credentials = SmtpCredentials::password('ana', 's3cret');
+ * $settings = SmtpSettings::submission('smtp.example.org', $credentials);
+ * $catcher = SmtpSettings::unencrypted('127.0.0.1', 1025);   // such as Mailpit
+ *
+ * assert($settings->authority() === 'smtp.example.org:587');
+ * assert($settings->encryption === Encryption::StartTls);
+ * assert($catcher->isLoopback());
+ * ```
  *
  * References: RFC 6409 §3.1 (port 587); RFC 8314 §3.3 (port 465); RFC 5321
  * §4.1.1.1 (EHLO) and §4.1.3 (address literals); RFC 7817 (certificate

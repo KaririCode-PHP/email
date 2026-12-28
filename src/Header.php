@@ -27,8 +27,16 @@ use KaririCode\Email\Exception\ReservedHeaderException;
  *
  * Example:
  *
- *     new Header('List-Unsubscribe', '<https://example.org/unsubscribe/42>');
- *     new Header('X-Note', "line\r\nBcc: someone@example.org");   // MAIL_3903
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Header;
+ *
+ * $header = new Header('List-Unsubscribe', '<https://example.org/unsubscribe/42>');
+ * $email = new Email(new Address('news@example.org'))->withHeader($header->name, $header->value);
+ *
+ * assert($email->headers[0]->name === 'List-Unsubscribe');
+ * ```
  *
  * References: RFC 5322 §2.2 and §3.6; RFC 2047; CWE-93; ADR-001.
  *

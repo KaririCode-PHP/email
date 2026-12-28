@@ -23,8 +23,23 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: a subject with a line break makes
- * `$email->withSubject($subject)` throw malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\InvalidSubjectException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * $email = new Email(new Address('shop@example.org'));
+ *
+ * try {
+ *     $email->withSubject("Order 42\r\nBcc: eve@example.org");
+ * } catch (InvalidSubjectException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidSubject);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

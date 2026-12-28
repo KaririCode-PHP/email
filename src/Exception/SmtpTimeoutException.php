@@ -19,8 +19,24 @@ use KaririCode\Exception\DeadlineExceededException;
  *
  * Example:
  *
- *     // a server that accepts the connection and never greets
- *     // [MAIL_3955] The SMTP server did not answer within 30 seconds.
+ * ```php
+ * use KaririCode\Email\Core\Smtp\Encryption;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\StreamConnector;
+ * use KaririCode\Email\Exception\SmtpTimeoutException;
+ *
+ * $server = stream_socket_server('tcp://127.0.0.1:0');   // accepts, and never greets
+ * $port = (int) substr((string) strrchr(stream_socket_get_name($server, false), ':'), 1);
+ * $settings = new SmtpSettings('127.0.0.1', $port, Encryption::None, timeoutSeconds: 0.02);
+ * $connection = new StreamConnector()->connect($settings);
+ *
+ * try {
+ *     $connection->readLine();
+ * } catch (SmtpTimeoutException $refused) {
+ *     assert(str_contains($refused->getMessage(), 'within 0.02 seconds'));
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: RFC 5321 §4.5.3.2; kariricode/exception
  * DeadlineExceededException; ADR-004; ADR-006.

@@ -24,7 +24,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: settings with the local domain "my host" throw malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Exception\InvalidLocalDomainException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     new SmtpSettings('smtp.example.org', localDomain: 'my host');
+ * } catch (InvalidLocalDomainException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidLocalDomain);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

@@ -26,9 +26,19 @@ use Override;
  *
  * Example:
  *
- *     $transport = new InMemoryTransport();
- *     $service->register('ana@example.net');
- *     $transport->emails[0]->subject;   // "Welcome"
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Transport\InMemoryTransport;
+ * use KaririCode\Email\Email;
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new InMemoryTransport();
+ * $transport->send($email);
+ *
+ * assert($transport->emails[0]->subject === 'Your order 42');
+ * assert(str_contains($transport->messages[0]->raw, 'It has shipped.'));
+ * ```
  *
  * References: ADR-004.
  *

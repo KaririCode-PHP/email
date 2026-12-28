@@ -33,7 +33,9 @@ use KaririCode\Email\Tests\Support\ScriptedConnection;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -69,6 +71,7 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aServerThatDoesNotOfferStartTlsIsLeftBeforeTheCredentials(): void
     {
         $connection = self::script([self::GREETING, '250-mx.example.org', '250 AUTH PLAIN']);
@@ -85,6 +88,7 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aFailedHandshakeSendsNothingMore(): void
     {
         $connection = self::script([self::GREETING, ...self::EHLO_BEFORE_TLS, '220 2.0.0 Ready'], tlsFailure: TlsFailedException::handshake());
@@ -114,6 +118,7 @@ final class SmtpSessionTest extends TestCase
      * @param class-string<Throwable> $class
      */
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('refusalsWhileOpening')]
     public function aRefusalWhileOpeningSaysWhichStepFailed(array $replies, string $class, string $message): void
     {
@@ -169,6 +174,7 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function thePasswordIsNotSentWhenTheUsernameIsRefused(): void
     {
         $connection = self::script([self::GREETING, ...self::EHLO_BEFORE_TLS, '220 Ready', '250-mx', '250 AUTH LOGIN', '334 VXNlcm5hbWU6', '535 5.7.8 Bad user']);
@@ -241,6 +247,7 @@ final class SmtpSessionTest extends TestCase
 
     /** @param list<string> $ehlo */
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('noCommonMechanism')]
     public function aPasswordIsNotSentWithoutAMechanismItWorksWith(array $ehlo): void
     {
@@ -286,6 +293,7 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aMessageOverTheServersLimitIsNotSent(): void
     {
         $connection = self::script([]);
@@ -343,6 +351,30 @@ final class SmtpSessionTest extends TestCase
         self::assertStringEndsWith('|RSET', $connection->commands());
     }
 
+    /** @return iterable<string, array{int}> */
+    public static function codesOutOfPlaceForARecipient(): iterable
+    {
+        yield 'another 2xx' => [252];
+        yield '354' => [354];
+        yield '399' => [399];
+    }
+
+    #[Test]
+    #[DataProvider('codesOutOfPlaceForARecipient')]
+    public function aRecipientAnsweredWithACodeOutOfPlaceIsAProtocolFailure(int $code): void
+    {
+        $connection = self::script(['250 OK', $code . ' What?', '250 Flushed']);
+
+        try {
+            self::session($connection)->deliver(new Address('a@example.org'), [new Address('b@example.org')], "x\r\n", self::capabilities());
+            self::fail('delivered');
+        } catch (UnexpectedReplyException $exception) {
+            self::assertSame(['RCPT', $code], [$exception->command, $exception->replyCode]);
+        }
+
+        self::assertStringEndsWith('|RCPT TO:<b@example.org>|RSET', $connection->commands());
+    }
+
     /** @return iterable<string, array{string|Throwable}> */
     public static function failedResets(): iterable
     {
@@ -371,10 +403,11 @@ final class SmtpSessionTest extends TestCase
         yield 'MAIL with 500' => [['500 Syntax error'], DeliveryRejectedException::byReply('MAIL', new SmtpReply(500, ['Syntax error']))];
         yield 'MAIL with 400' => [['400 Try later'], DeliveryDeferredException::byReply('MAIL', new SmtpReply(400, ['Try later']))];
         yield 'MAIL with 399' => [['399 What?'], UnexpectedReplyException::toCommand('MAIL', 399)];
+        yield 'RCPT with 500' => [['250 OK', '500 Syntax error', '250 Flushed'], DeliveryRejectedException::recipient(1, 1, new SmtpReply(500, ['Syntax error']))];
         yield 'DATA for good' => [['250 OK', '250 OK', '554 5.5.1 No valid recipients'], DeliveryRejectedException::byReply('DATA', new SmtpReply(554, ['5.5.1 No valid recipients']))];
         yield 'the data for good' => [['250 OK', '250 OK', '354 Go', '552 5.3.4 Too big'], DeliveryRejectedException::byReply('DATA', new SmtpReply(552, ['5.3.4 Too big']))];
         yield 'the data for now' => [['250 OK', '250 OK', '354 Go', '451 4.7.1 Greylisted'], DeliveryDeferredException::byReply('DATA', new SmtpReply(451, ['4.7.1 Greylisted']))];
-        yield 'the data with a code out of place' => [['250 OK', '250 OK', '354 Go', '354 Again'], UnexpectedReplyException::toCommand('DATA', 354)];
+        yield 'DATA with a code out of place' => [['250 OK', '250 OK', '250 What?'], UnexpectedReplyException::toCommand('DATA', 250)];
     }
 
     /** @param list<string> $replies */
@@ -396,6 +429,7 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('lostAfterTheData')]
     public function noReplyAfterTheDataLeavesTheDeliveryUncertain(Throwable $failure): void
     {
@@ -405,6 +439,21 @@ final class SmtpSessionTest extends TestCase
         } catch (DeliveryUncertainException $exception) {
             self::assertSame(MailCode::Uncertain, $exception->errorCode);
             self::assertSame($failure, $exception->getPrevious());
+        }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    #[TestWith([300])]
+    #[TestWith([354])]
+    #[TestWith([399])]
+    public function aReplyToTheDataThatNeitherAcceptsNorRefusesLeavesTheDeliveryUncertain(int $code): void
+    {
+        try {
+            self::session(self::script(['250 OK', '250 OK', '354 Go', $code . ' What?']))->deliver(new Address('a@example.org'), [new Address('b@example.org')], "x\r\n", self::capabilities());
+            self::fail('delivered');
+        } catch (DeliveryUncertainException $exception) {
+            self::assertEquals(UnexpectedReplyException::toCommand('DATA', $code), $exception->getPrevious());
         }
     }
 
@@ -478,6 +527,7 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('malformedReplies')]
     public function aReplyLineMustStartWithAThreeDigitCode(string $line): void
     {
@@ -487,6 +537,7 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theLinesOfOneReplyShareTheirCode(): void
     {
         $this->expectExceptionObject(InconsistentReplyException::codes());
@@ -495,14 +546,22 @@ final class SmtpSessionTest extends TestCase
     }
 
     #[Test]
+    public function aReplyOf100LinesIsRead(): void
+    {
+        $connection = self::script([self::GREETING, ...array_fill(0, 99, '250-x'), '250 SIZE 10']);
+
+        self::assertSame(10, new SmtpSession($connection, SmtpSettings::unencrypted())->open()->sizeLimit());
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
     public function aReplyOfMoreThan100LinesIsRefused(): void
     {
-        $lines = array_fill(0, 99, '250-x');
-        $connection = self::script([self::GREETING, ...$lines, '250 last']);
-        self::assertNull(new SmtpSession($connection, SmtpSettings::unencrypted())->open()->sizeLimit(), '100 lines are read');
+        $connection = self::script([self::GREETING, ...array_fill(0, 100, '250-x'), '250 last']);
 
         $this->expectExceptionObject(ReplyTooLongException::tooManyLines(100));
-        new SmtpSession(self::script([self::GREETING, ...$lines, '250-x', '250 last']), SmtpSettings::unencrypted())->open();
+
+        new SmtpSession($connection, SmtpSettings::unencrypted())->open();
     }
 
     /**

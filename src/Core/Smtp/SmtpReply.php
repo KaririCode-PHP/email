@@ -19,9 +19,15 @@ namespace KaririCode\Email\Core\Smtp;
  *
  * Example:
  *
- *     $reply = new SmtpReply(550, ['5.1.1 User unknown']);
- *     $reply->enhancedCode();   // "5.1.1"
- *     $reply->summary();        // "550 5.1.1"
+ * ```php
+ * use KaririCode\Email\Core\Smtp\SmtpReply;
+ *
+ * $reply = new SmtpReply(550, ['5.1.1 User unknown']);
+ *
+ * assert($reply->enhancedCode() === '5.1.1');
+ * assert($reply->summary() === '550 5.1.1');
+ * assert(!$reply->isTransient());
+ * ```
  *
  * References: RFC 5321 §4.2; RFC 3463 (enhanced status codes); RFC 2034
  * (ENHANCEDSTATUSCODES); ADR-003.

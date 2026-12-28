@@ -15,6 +15,7 @@ use KaririCode\Email\Header;
 use KaririCode\Email\Text;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -136,6 +137,7 @@ final class EmailTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidSubjects')]
     public function aSubjectOnMoreThanOneLineIsRefused(string $subject): void
     {
@@ -145,6 +147,7 @@ final class EmailTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidSubjects')]
     public function withSubjectChecksTheSubjectToo(string $subject): void
     {

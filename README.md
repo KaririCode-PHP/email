@@ -6,19 +6,25 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Immutable email messages, a 7-bit MIME writer and an SMTP transport that always verifies TLS.
 
-A message is checked while it is built, so a line break in a subject or a
-header can never reach the server. The writer turns it into RFC 5322 text
-that any server accepts, and the transport delivers it over SMTP with the
-certificate checked, STARTTLS required before any credential, and an
-outcome that says whether to retry, give up, or check before sending again.
+Mail code tends to fail in three places: a line break in a subject becomes a
+header of its own, a TLS connection opens without checking who answers, and an
+error does not say whether the message left. This library closes each of them.
+Use it for order confirmations and password resets, invoices with a PDF
+attached, HTML messages with embedded images, or a sender that moves to a second
+SMTP server when the first is down.
+
+It needs no framework. To deliver, it needs an SMTP server that you can reach:
+your own, your provider's, or a local relay. To build messages and to test, it
+needs nothing: one transport keeps the messages in memory.
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -41,37 +47,80 @@ outcome that says whether to retry, give up, or check before sending again.
 
 ## Overview
 
-Mail code tends to fail in three places: a value with a line break that
-becomes a header of its own, a TLS connection that is opened without
-checking who answers, and a failure that does not say whether the message
-left. This package closes each of them where it starts.
+You build a message, and each part is checked at that moment, so a wrong address
+or an injected header fails in your code and not at the server. You hand the
+message to a transport. The transport returns a receipt once the server accepts
+the message, or throws an exception that tells you what to do: retry later, give
+up, try another server, or check before you send again.
 
-- **Checked when built.** `Address`, `Header`, `Attachment` and `Email` are
-  final readonly objects that refuse what RFC 5322 does not allow: an
-  address outside the dot-atom form, a header value on two lines, a header
-  the writer owns, such as `Bcc` or `From`
-  ([ADR-001](docs/adr/ADR-001-an-immutable-message-checked-when-built.md)).
-- **7-bit output.** `MimeWriter` writes quoted-printable bodies, base64
-  attachments, RFC 2047 encoded words and RFC 2231 filenames, with CRLF line
-  ends only, so a server needs no extension to carry the message
-  ([ADR-002](docs/adr/ADR-002-seven-bit-mime-output.md)).
-- **TLS that is checked.** `SmtpTransport` verifies the certificate and the
-  host name on every connection, refuses a server that does not offer
-  STARTTLS when the settings ask for it, and sends credentials only over TLS
-  or to the same machine ([ADR-003](docs/adr/ADR-003-smtp-with-verified-tls.md)).
-- **Outcomes that say what to do.** A delivery fails as deferred (retry
-  later), rejected (do not retry), or uncertain (the server took the data
-  and did not confirm it); `FailoverTransport` moves to the next server only
-  when another server can help
-  ([ADR-004](docs/adr/ADR-004-delivery-outcomes-and-failover.md)).
-- **One code per failure.** Every exception carries a code of the MAIL
-  block, 3900–3999, on a family base of kariricode/exception
-  ([ADR-006](docs/adr/ADR-006-exceptions-and-the-mail-code-block.md)).
+| You want to | Use | See |
+|---|---|---|
+| send an order confirmation in HTML and plain text | a message with two bodies | [Usage](#usage) |
+| attach an invoice, or show a logo inside the HTML | file and inline attachments | [Building a message](#building-a-message) |
+| send through your provider, with a password | the submission settings | [Sending over SMTP](#sending-over-smtp) |
+| send through Gmail or Microsoft 365 with OAuth 2.0 | an access token | [Sending over SMTP](#sending-over-smtp) |
+| keep sending when one server is down | the failover transport | [Outcomes and failover](#outcomes-and-failover) |
+| decide in a queue whether to retry | the delivery outcomes | [Outcomes and failover](#outcomes-and-failover) |
+| check in a test what would be sent | the in-memory transport | [Usage](#usage) |
+
+**Boundaries.** The library writes and sends one message at a time. Your
+application renders the HTML, reads the files it attaches, obtains the OAuth
+token, and decides how often and to whom it sends. The neighbouring packages are
+[queue](https://github.com/KaririCode-PHP/queue) for sending in the background,
+[template](https://github.com/KaririCode-PHP/template) for the bodies, and
+[notification](https://github.com/KaririCode-PHP/notification), which chooses
+between email and webhooks for each recipient.
+
+## Features
+
+**Writing a message**
+
+- **Immutable message.** Sender, To, Cc, Bcc, Reply-To, subject, text and HTML
+  bodies, your own headers, and an envelope sender for bounces. Each change
+  returns a new message, so one base message serves many recipients.
+  [Building a message](#building-a-message)
+- **Checks when built.** An address, header, file name or subject that breaks
+  the rules is refused at once, line breaks included. Bcc recipients never appear
+  in the message. [Building a message](#building-a-message),
+  [ADR-001](docs/adr/ADR-001-an-immutable-message-checked-when-built.md)
+- **Attachments.** Files to download, and inline parts that the HTML shows by
+  their Content-ID. Both take bytes, not paths.
+  [Building a message](#building-a-message)
+- **MIME writer.** It produces 7-bit text, so the server needs no extension:
+  UTF-8 subjects, names and file names are encoded. It also works alone, to store
+  a message or to give it to another client.
+  [What the writer produces](#what-the-writer-produces)
+
+**Sending it**
+
+- **SMTP with checked TLS.** STARTTLS on port 587, TLS from the first byte on
+  port 465, or no encryption for a local relay. With TLS, the certificate and
+  the host name are always verified, and a private authority is a setting. With
+  STARTTLS, a server that does not offer it stops the send.
+  [Sending over SMTP](#sending-over-smtp)
+- **Authentication.** A password (PLAIN or LOGIN) or an OAuth 2.0 access token
+  (XOAUTH2). Credentials go only over TLS or to the same machine.
+  [Sending over SMTP](#sending-over-smtp)
+- **Outcomes.** Accepted, deferred, rejected, uncertain, or a server that could
+  not be used, each with its own exception and, when there is one, the server's
+  reply. [Outcomes and failover](#outcomes-and-failover)
+- **Failover.** Several transports in order. It moves on when a server cannot be
+  used or defers the message, and stops when the message is rejected or may
+  already have arrived. [Outcomes and failover](#outcomes-and-failover)
+
+**Fitting it in**
+
+- **Test transport.** It keeps every message in memory with its raw text.
+  [Usage](#usage)
+- **Your own transport or connection.** One small interface delivers a message,
+  for an HTTP mail API, say; another opens the connection to the SMTP server.
+  [ADR-005](docs/adr/ADR-005-scope-and-the-compatibility-promise.md),
+  [SPEC-001](docs/spec/SPEC-001-email.md)
 
 ## Requirements
 
-PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^2.1.2 (the family
-bases and the MAIL block of codes, which 2.1.2 registers) and `psr/clock`
+PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^3.0 (the family
+bases and the registry of the MAIL block of codes) and `psr/clock`
 ^1.0 (the Date header).
 
 ## Installation
@@ -84,9 +133,16 @@ composer require kariricode/email
 
 Build a message, then hand it to a transport. `InMemoryTransport` keeps
 what it is given, which is what a test wants; an application sends with
-`SmtpTransport`, shown in [Sending over SMTP](#sending-over-smtp).
+`SmtpTransport`, shown in [Sending over SMTP](#sending-over-smtp). This file is
+complete and sends nothing: save it beside `vendor/` and run it.
 
 ```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
 use KaririCode\Email\Address;
 use KaririCode\Email\Core\Transport\InMemoryTransport;
 use KaririCode\Email\Email;
@@ -99,9 +155,10 @@ $email = new Email(new Address('orders@example.com', 'Example Store'), 'Your ord
 $transport = new InMemoryTransport();
 $sent = $transport->send($email);
 
+assert(count($transport->messages) === 1);
+assert(str_contains($transport->messages[0]->raw, 'multipart/alternative'));   // text and HTML, one message
 echo $sent->messageId, "\n";                                  // <9f2c…@example.com>
 echo $sent->bytes, ' bytes, ', count($sent->recipients), " recipient\n";
-echo substr_count($transport->messages[0]->raw, "multipart/alternative"), "\n";   // 1
 ```
 
 ## Building a message
@@ -210,7 +267,7 @@ failure says what the caller can do:
 |---|---|---|
 | `DeliveryDeferredException` | a 4xx reply: the server asks to try later | retry later, with the same message |
 | `DeliveryRejectedException` | a 5xx reply: the server refused a recipient, the sender or the message | do not retry; `$e->reply` says why |
-| `DeliveryUncertainException` | the data went out and no reply came | check before sending again: the message may have arrived |
+| `DeliveryUncertainException` | the data went out and no reply accepted or refused the message | check before sending again: the message may have arrived |
 | `ConnectionFailedException`, `SmtpTimeoutException`, `SmtpProtocolException`, `AuthenticationFailedException` | the server could not be used | try another server, or later |
 | `InvalidMessageException`, `MailConfigurationException` | the message or the settings are wrong | fix the code or the configuration |
 
@@ -270,6 +327,21 @@ echo str_ends_with($message->raw, "Linha 2=20\r\n") ? 'no trailing space' : 'tra
 
 ## Limits
 
+- One refused recipient refuses the message for all of them: nothing is sent,
+  and after a 5xx reply the exception gives the position of the recipient. Send
+  one message per person when the addresses do not depend on each other
+  ([ADR-004](docs/adr/ADR-004-delivery-outcomes-and-failover.md)).
+- Each `send()` writes a new `Message-ID` and `Date`, a retry included, so a
+  server cannot recognize a message that you send again after an uncertain
+  outcome ([ADR-002](docs/adr/ADR-002-seven-bit-mime-output.md)).
+- A message accepted by the server is not yet delivered to the mailbox: bounces
+  come back later, by email, to the envelope sender.
+- The timeout bounds the connection and each read or write, not the whole send,
+  so a slow server can take longer than `timeoutSeconds`
+  ([ADR-003](docs/adr/ADR-003-smtp-with-verified-tls.md)).
+- `Encryption::None` sends the message in clear text. Only credentials are
+  refused without TLS; the content is not
+  ([ADR-003](docs/adr/ADR-003-smtp-with-verified-tls.md)).
 - One connection per message: no connection pool, no PIPELINING, no
   CHUNKING. A batch of messages opens one connection each
   ([ADR-005](docs/adr/ADR-005-scope-and-the-compatibility-promise.md)).
@@ -303,10 +375,10 @@ echo str_ends_with($message->raw, "Linha 2=20\r\n") ? 'no trailing space' : 'tra
 | `src/Core/Smtp` | 12 | `SmtpTransport`, `SmtpSettings`, `SmtpCredentials`, `SmtpReply`, `Encryption`, `AuthMechanism`, `Connector` and `Connection` with their stream versions, and the internal `SmtpSession`, `Capabilities` |
 | `src/Core/Transport` | 3 | `Transport`, `FailoverTransport`, `InMemoryTransport` |
 | `src/Exception` | 45 | `MailCode`, `MailException`, the four interfaces of the blocks and 39 exceptions |
-| `tests` | 30 | Unit, Integration (a PHP SMTP server in a child process, plain and TLS), Conformance |
+| `tests` | 34 | Unit, Integration (a PHP SMTP server in a child process, plain and TLS), Conformance |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
-results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
+results: [QD-V4110](docs/quality/QD-V4110-COMPLIANCE.md). Working on the
 package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 [SECURITY.md](SECURITY.md).
 
@@ -317,7 +389,7 @@ application ── Email ─▶ Transport::send()
                           ├─ SmtpTransport ─▶ MimeWriter ─▶ SmtpSession ─▶ StreamConnector ─▶ SMTP server
                           ├─ FailoverTransport ─▶ [SmtpTransport, SmtpTransport, …]
                           └─ InMemoryTransport (tests)
-kariricode/exception ^2.1.2   family bases · MAIL 3900–3999
+kariricode/exception ^3.0   family bases · MAIL 3900–3999
 psr/clock ^1.0                the Date header
 ```
 
@@ -374,7 +446,7 @@ Every exception implements `MailException`; `InvalidMessageException`,
 | MAIL-3932 | `InconsistentReply` | `InconsistentReplyException` (Protocol) | `codes` | the lines of one reply with different codes |
 | MAIL-3933 | `UnexpectedReply` | `UnexpectedReplyException` (Protocol) | `toCommand` | a code RFC 5321 does not allow after a command |
 | MAIL-3940 | `ConnectFailed` | `ConnectFailedException` (Runtime) | `withError` | no connection to the host and port |
-| MAIL-3941 | `TlsFailed` | `TlsFailedException` (Runtime) | `handshake` | a handshake that failed, or a certificate that does not check out |
+| MAIL-3941 | `TlsFailed` | `TlsFailedException` (Runtime) | `handshake` | a handshake that failed, a certificate that does not check out, or plain text sent ahead of the handshake |
 | MAIL-3942 | `StartTlsUnavailable` | `StartTlsUnavailableException` (Runtime) | `notOffered` | a server without STARTTLS when the settings require it |
 | MAIL-3943 | `GreetingRefused` | `GreetingRefusedException` (Runtime) | `withReply` | a greeting other than 220 |
 | MAIL-3944 | `ConnectionLost` | `ConnectionLostException` (Runtime) | `closedByServer` | the connection closed mid-session |
@@ -382,7 +454,7 @@ Every exception implements `MailException`; `InvalidMessageException`,
 | MAIL-3955 | `TimedOut` | `SmtpTimeoutException` (DeadlineExceeded) | `after` | no reply within the timeout |
 | MAIL-3960 | `Deferred` | `DeliveryDeferredException` (Runtime) | `byReply` | a 4xx reply to a command |
 | MAIL-3965 | `Rejected` | `DeliveryRejectedException` (Validation) | `byReply`, `recipient` | a 5xx reply to a command or a recipient |
-| MAIL-3970 | `Uncertain` | `DeliveryUncertainException` (Runtime) | `afterData` | the data sent and no reply after it |
+| MAIL-3970 | `Uncertain` | `DeliveryUncertainException` (Runtime) | `afterData` | the data sent and no reply after it that accepts or refuses the message |
 | MAIL-3975 | `AllTransportsFailed` | `AllTransportsFailedException` (Runtime) | `after` | every transport of a failover failed |
 
 ```php
@@ -401,19 +473,15 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and
-ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record,
-measured on the CI run of the revision, is
-[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
-| Error codes | MAIL 3900–3999 |
 
-The ASVS 5.0 requirements, one by one, with the tests behind them:
+The error codes are MAIL 3900–3999 (`error-code-range` in `composer.json`; [Errors](#errors)). The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
@@ -421,7 +489,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 The 64 public types tagged `@api` are covered: within 3.x, a release does
 not remove or rename a type, a public method, a public property, a
 constant or an enum case, and does not change a signature in a way that
-breaks a caller (KaririCode Specification 4.6 §32.3). The 7 types tagged
+breaks a caller (KaririCode Specification 4.11.0 §32.3). The 7 types tagged
 `@internal` are implementation: other packages do not use them, and they
 may change in any release. The promise also covers the codes of `MailCode`
 and the outcome each SMTP reply leads to. Message texts, the exact bytes
@@ -433,13 +501,14 @@ the writer produces, and performance are not part of it
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; nothing is in
-`require-dev`. Install kcode 1.9.0 once, on PHP 8.4, then:
+`require-dev`. Install once the `kcode` release that
+[ci.yml](.github/workflows/ci.yml) pins by version and SHA-256, then:
 
 ```bash
 composer install    # the runtime dependencies, from composer.lock
 kcode init          # the toolchain pinned in devkit.php, into .kcode/
 composer check      # every gate CI runs, in order
-composer security   # validate, audit of both locks, secret scan
+composer security   # validate, audit of both locks, secret scan, fail-closed tests
 composer sbom       # CycloneDX 1.5 to sbom.cdx.json
 ```
 
@@ -453,7 +522,7 @@ composer sbom       # CycloneDX 1.5 to sbom.cdx.json
 | `test`, `test-unit`, `test-integration`, `test-conformance` | `kcode test` | every suite, or one |
 | `mutation` | `kcode run infection` | MSI and covered MSI of at least 80% |
 | `check` | the scripts above, in CI order | every gate |
-| `security` | `composer audit` of both locks, `kcode secret:scan` | advisories and secrets |
+| `security` | `composer audit` of both locks, `kcode secret:scan`, `kcode test --group=fail-closed` | advisories, secrets, and refusals of hostile input |
 | `sbom` | `kcode sbom` | a CycloneDX 1.5 SBOM |
 | `assure` | `kcode assure` | the gates of `check` and the dependency audit, as one decision |
 
@@ -466,8 +535,9 @@ PHP examples of this README, and `kcode docs:verify`, `docs:lint` and
 
 ## Documentation
 
-- [SPEC-001: kariricode/email 2.0.0](docs/spec/SPEC-001-email.md)
-- [Architecture decision records](docs/adr) (6)
+- [SPEC-001: kariricode/email 3.x](docs/spec/SPEC-001-email.md)
+- [Architecture decision records](docs/adr) (7)
+- [QD-V4110-COMPLIANCE: kariricode/email 3.1.0](docs/quality/QD-V4110-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/email](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/email](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\Email — Documentation](docs/README.md)

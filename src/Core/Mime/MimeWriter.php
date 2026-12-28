@@ -42,8 +42,18 @@ use Random\Randomizer;
  *
  * Example:
  *
- *     $message = new MimeWriter()->write($email);
- *     $message->messageId;   // "<9a0f…@example.org>"
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Mime\MimeWriter;
+ * use KaririCode\Email\Email;
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $message = new MimeWriter()->write($email);
+ *
+ * assert(str_ends_with($message->messageId, '@example.org>'));
+ * assert(str_contains($message->raw, "Subject: Your order 42\r\n"));
+ * ```
  *
  * References: RFC 5322 §3.3 and §3.6; RFC 2045 §6; RFC 2046 §5.1; RFC 2387
  * (multipart/related); RFC 2183; SEC Consult, SMTP smuggling (2023);

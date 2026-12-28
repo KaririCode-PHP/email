@@ -20,8 +20,53 @@ use KaririCode\Exception\UnauthenticatedException;
  *
  * Example:
  *
- *     // the server answers AUTH with "535 5.7.8 Authentication credentials invalid"
- *     // [MAIL_3950] The server refused the credentials (535 5.7.8).
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\Encryption;
+ * use KaririCode\Email\Core\Smtp\SmtpCredentials;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\AuthenticationFailedException;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = [
+ *                 '220 ready',
+ *                 '250-smtp.example.org',
+ *                 '250 AUTH PLAIN',
+ *                 '535 5.7.8 Authentication credentials invalid',
+ *             ];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new SmtpTransport(new SmtpSettings(
+ *     '127.0.0.1',
+ *     encryption: Encryption::None,
+ *     credentials: SmtpCredentials::password('ana', 'wrong'),
+ * ), connector: $server);
+ *
+ * try {
+ *     $transport->send($email);
+ * } catch (AuthenticationFailedException $refused) {
+ *     assert($refused->reply->summary() === '535 5.7.8');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: RFC 4954 §6; kariricode/exception UnauthenticatedException;
  * ADR-003; ADR-006.

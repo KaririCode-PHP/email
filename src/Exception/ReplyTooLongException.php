@@ -23,8 +23,43 @@ use KaririCode\Exception\ProtocolException;
  *
  * Side effects: none.
  *
- * Example: a reply of 1,000 lines throws tooManyLines(100). a reply line of
- * 4,096 bytes throws lineTooLong(1000).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\ReplyTooLongException;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return '220-welcome';   // the greeting never ends
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new SmtpTransport(SmtpSettings::unencrypted(), connector: $server);
+ *
+ * try {
+ *     $transport->send($email);
+ * } catch (ReplyTooLongException $refused) {
+ *     assert($refused->limit === 100);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

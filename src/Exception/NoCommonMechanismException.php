@@ -23,8 +23,51 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: a server that offers only CRAM-MD5 to OAuth2 credentials throws
- * withServer().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\Encryption;
+ * use KaririCode\Email\Core\Smtp\SmtpCredentials;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\MailCode;
+ * use KaririCode\Email\Exception\NoCommonMechanismException;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = ['220 ready', '250-smtp.example.org', '250 AUTH CRAM-MD5'];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new SmtpTransport(new SmtpSettings(
+ *     '127.0.0.1',
+ *     encryption: Encryption::None,
+ *     credentials: SmtpCredentials::oauth2('ana', 'access-token'),
+ * ), connector: $server);
+ *
+ * try {
+ *     $transport->send($email);
+ * } catch (NoCommonMechanismException $refused) {
+ *     assert($refused->errorCode === MailCode::NoCommonMechanism);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

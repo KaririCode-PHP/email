@@ -25,8 +25,24 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new SmtpSettings('smtp.example.com', 25, Encryption::None,
- * $credentials)` throws withoutTls().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Smtp\Encryption;
+ * use KaririCode\Email\Core\Smtp\SmtpCredentials;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Exception\MailCode;
+ * use KaririCode\Email\Exception\PlaintextAuthenticationException;
+ *
+ * $credentials = SmtpCredentials::password('ana', 's3cret');
+ *
+ * try {
+ *     new SmtpSettings('smtp.example.org', 25, Encryption::None, $credentials);
+ * } catch (PlaintextAuthenticationException $refused) {
+ *     assert($refused->errorCode === MailCode::PlaintextAuthentication);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

@@ -24,10 +24,27 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: a message of 31,457,280 bytes to a server that announces SIZE
- * 26214400 throws beyondServerLimit(31457280, 26214400). a MimeWriter with
- * a limit of 1,048,576 bytes throws beyondWriterLimit($bytes, 1048576) for
- * a larger message.
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Attachment;
+ * use KaririCode\Email\Core\Mime\MimeWriter;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\MessageTooLargeException;
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $writer = new MimeWriter(maxBytes: 1024);
+ *
+ * try {
+ *     $writer->write($email->withAttachment(Attachment::file(str_repeat('x', 2000), 'big.bin')));
+ * } catch (MessageTooLargeException $refused) {
+ *     assert($refused->limit === 1024);
+ *     assert($refused->bytes > 1024);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

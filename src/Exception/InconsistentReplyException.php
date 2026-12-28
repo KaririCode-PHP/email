@@ -23,7 +23,45 @@ use KaririCode\Exception\ProtocolException;
  *
  * Side effects: none.
  *
- * Example: a reply "250-a" then "251 b" throws codes().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\InconsistentReplyException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = ['220-ready', '250 ok'];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new SmtpTransport(SmtpSettings::unencrypted(), connector: $server);
+ *
+ * try {
+ *     $transport->send($email);
+ * } catch (InconsistentReplyException $refused) {
+ *     assert($refused->errorCode === MailCode::InconsistentReply);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

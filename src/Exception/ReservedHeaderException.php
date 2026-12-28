@@ -24,8 +24,19 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `new Header('Subject', 'Hello')` added to an Email throws
- * named('Subject').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Exception\ReservedHeaderException;
+ * use KaririCode\Email\Header;
+ *
+ * try {
+ *     new Header('Subject', 'Hello');
+ * } catch (ReservedHeaderException $refused) {
+ *     assert($refused->header === 'Subject');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

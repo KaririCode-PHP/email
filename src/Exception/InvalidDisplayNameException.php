@@ -24,8 +24,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: a display name with a bell character makes `new
- * Address('ana@example.com', $name)` throw malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Exception\InvalidDisplayNameException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     new Address('ana@example.org', "Ana\x07");
+ * } catch (InvalidDisplayNameException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidDisplayName);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

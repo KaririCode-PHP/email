@@ -19,8 +19,20 @@ namespace KaririCode\Email\Core\Mime;
  *
  * Example:
  *
- *     $message = new MimeWriter()->write($email);
- *     file_put_contents('order-42.eml', $message->raw);
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Mime\MimeWriter;
+ * use KaririCode\Email\Email;
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $message = new MimeWriter()->write($email);
+ *
+ * $file = sys_get_temp_dir() . '/order-42.eml';
+ * file_put_contents($file, $message->raw);
+ * assert(str_contains((string) file_get_contents($file), 'Message-ID: ' . $message->messageId));
+ * unlink($file);
+ * ```
  *
  * References: RFC 5322 §2.1 and §2.1.1; RFC 2045; ADR-002.
  *

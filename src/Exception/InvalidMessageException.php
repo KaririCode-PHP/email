@@ -26,11 +26,19 @@ namespace KaririCode\Email\Exception;
  *
  * Example:
  *
- *     try {
- *         $email = $email->withSubject($subject);
- *     } catch (InvalidMessageException $e) {
- *         return $form->error($e->errorCode);
- *     }
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\InvalidMessageException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     new Email(new Address('shop@example.org'), "Order 42\nshipped");
+ * } catch (InvalidMessageException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidSubject);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-006, ADR-007.
  *

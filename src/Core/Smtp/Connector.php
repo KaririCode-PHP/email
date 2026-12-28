@@ -21,7 +21,44 @@ use KaririCode\Email\Exception\ConnectionFailedException;
  *
  * Example:
  *
- *     new SmtpTransport($settings, connector: new StreamConnector());
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Smtp\Connection;
+ * use KaririCode\Email\Core\Smtp\Connector;
+ * use KaririCode\Email\Core\Smtp\SmtpSettings;
+ * use KaririCode\Email\Core\Smtp\SmtpTransport;
+ * use KaririCode\Email\Email;
+ *
+ * $server = new class implements Connector {
+ *     public function connect(SmtpSettings $settings): Connection
+ *     {
+ *         return new class implements Connection {
+ *             private array $replies = [
+ *                 '220 ready',
+ *                 '250 ok',
+ *                 '250 ok',
+ *                 '250 ok',
+ *                 '354 go ahead',
+ *                 '250 queued',
+ *                 '221 bye',
+ *             ];
+ *             public function write(string $data): void {}
+ *             public function readLine(): string
+ *             {
+ *                 return (string) array_shift($this->replies);
+ *             }
+ *             public function startTls(): void {}
+ *             public function close(): void {}
+ *         };
+ *     }
+ * };
+ *
+ * $email = new Email(new Address('shop@example.org'), 'Your order 42', text: 'It has shipped.')
+ *     ->withTo(new Address('ana@example.net'));
+ * $transport = new SmtpTransport(SmtpSettings::unencrypted(), connector: $server);
+ *
+ * assert($transport->send($email)->recipients[0]->address === 'ana@example.net');
+ * ```
  *
  * References: RFC 8314 §3.3; ADR-003.
  *

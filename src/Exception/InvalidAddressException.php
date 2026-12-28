@@ -24,7 +24,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `new Address('ana@')` throws malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Exception\InvalidAddressException;
+ * use KaririCode\Email\Exception\MailCode;
+ *
+ * try {
+ *     new Address('ana@');
+ * } catch (InvalidAddressException $refused) {
+ *     assert($refused->errorCode === MailCode::InvalidAddress);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

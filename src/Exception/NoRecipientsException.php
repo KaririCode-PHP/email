@@ -23,7 +23,24 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: sending an Email without recipients throws inMessage().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Address;
+ * use KaririCode\Email\Core\Mime\MimeWriter;
+ * use KaririCode\Email\Email;
+ * use KaririCode\Email\Exception\MailCode;
+ * use KaririCode\Email\Exception\NoRecipientsException;
+ *
+ * $email = new Email(new Address('shop@example.org'), text: 'It has shipped.');
+ *
+ * try {
+ *     new MimeWriter()->write($email);
+ * } catch (NoRecipientsException $refused) {
+ *     assert($refused->errorCode === MailCode::NoRecipients);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.

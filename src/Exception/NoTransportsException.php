@@ -23,7 +23,22 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new FailoverTransport([])` throws inFailover().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Email\Core\Transport\FailoverTransport;
+ * use KaririCode\Email\Exception\MailCode;
+ * use KaririCode\Email\Exception\NoTransportsException;
+ *
+ * $configured = [];   // no SMTP server in the configuration
+ *
+ * try {
+ *     new FailoverTransport(...$configured);
+ * } catch (NoTransportsException $refused) {
+ *     assert($refused->errorCode === MailCode::NoTransports);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-006, ADR-007.
