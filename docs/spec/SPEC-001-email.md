@@ -171,7 +171,7 @@ StreamConnectorTest).
 
 6.1. A reply of 4xx where another code was expected MUST throw
 `DeliveryDeferredException` (MAIL_3960), 5xx `DeliveryRejectedException`
-(MAIL_3965), and 1xx–3xx out of place `UnexpectedReplyException`, an
+(MAIL_3965), and 2xx or 3xx out of place `UnexpectedReplyException`, an
 `SmtpProtocolException` (MAIL_3933),
 each carrying the command, except after the data (6.3) (SmtpSessionTest).
 

@@ -24,7 +24,9 @@ message twice.
   all its recipients or to none. The exception names the recipient by its
   position (2 of 3), not by its address.
 - Any failure while the reply to the data is awaited throws
-  `DeliveryUncertainException`, with the cause chained.
+  `DeliveryUncertainException`, with the cause chained. So does a reply that
+  neither accepts nor refuses the message, a 3xx code: until 3.0 it counted as
+  a failure of the server, and a failover sent the message again.
 - A server that cannot be used throws `ConnectionFailedException`,
   `SmtpTimeoutException`, `SmtpProtocolException` or
   `AuthenticationFailedException`; a broken message or setting throws
