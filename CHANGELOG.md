@@ -15,6 +15,12 @@ follows [Semantic Versioning](https://semver.org/).
   changing the remaining locked tools or existing quality thresholds. No runtime
   changes.
 
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101). *Limits* says what one refused
+  recipient, a second send and an unencrypted server mean.
+
 ## [3.0.0] — 2026-12-18
 
 Conformance with KaririCode Specification 4.8.1: one final class per

@@ -1,6 +1,6 @@
 # KaririCode\Email — Documentation
 
-Where each decision about `kariricode/email` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
+Where each decision about `kariricode/email` is written down, and how to verify it. The package follows KaririCode Specification 4.8.1 and ARFA 1.3 level 1, writes RFC 5322 messages with MIME, and sends them over SMTP (RFC 5321) with TLS.
 
 ## Architecture
 
@@ -37,7 +37,7 @@ Where each decision about `kariricode/email` 2.0.0 is written down, and how to v
 | [ADR-002](adr/ADR-002-seven-bit-mime-output.md) | Why the writer always produces 7-bit text with CRLF line ends, and how each part is encoded |
 | [ADR-003](adr/ADR-003-smtp-with-verified-tls.md) | How the SMTP dialog runs, why TLS is always verified and STARTTLS never optional, which mechanisms authenticate |
 | [ADR-004](adr/ADR-004-delivery-outcomes-and-failover.md) | Which outcome each reply leads to, and when a failover moves to the next server |
-| [ADR-005](adr/ADR-005-scope-and-the-compatibility-promise.md) | What 1.0.0 leaves out, and what a 1.x release may not change |
+| [ADR-005](adr/ADR-005-scope-and-the-compatibility-promise.md) | What the package leaves out, and what a release may not change |
 | [ADR-006](adr/ADR-006-exceptions-and-the-mail-code-block.md) | Which family each exception belongs to, and how the MAIL block is laid out |
 | [ADR-007](adr/ADR-007-one-class-per-failure.md) | Why each code has its own final class and each rule its own named constructor, and which names a catch keeps |
 | [SPEC-001](spec/SPEC-001-email.md) | Normative behaviour: the types, the rules of the message, the output of the writer, the SMTP dialog, the outcomes |
@@ -61,7 +61,7 @@ Where each decision about `kariricode/email` 2.0.0 is written down, and how to v
 kariricode-email/
 ├── src/
 │   ├── Email.php, Address.php, Header.php, Attachment.php, SentMessage.php, Text.php
-│   ├── Exception/        MailCode, MailException and ten exceptions
+│   ├── Exception/        MailCode, MailException, four interfaces and 39 exceptions
 │   └── Core/
 │       ├── Mime/         MimeWriter, MimeMessage, HeaderEncoder, MimePart, SystemClock
 │       ├── Smtp/         SmtpTransport, SmtpSettings, SmtpCredentials, SmtpSession, the stream connector
@@ -69,7 +69,7 @@ kariricode-email/
 ├── tests/
 │   ├── Unit/             one test class per part; the SMTP session against scripted replies
 │   ├── Integration/      the transport against a PHP SMTP server in a child process: plain, STARTTLS, implicit TLS
-│   ├── Conformance/      Specification 4.6.0 rules over src/, the code block registry
+│   ├── Conformance/      the Specification rules over src/, the code block registry
 │   └── Support/          the test server, its certificate, scripted connections and messages
 └── docs/                 ADRs, SPEC-001, the quality record
 ```
