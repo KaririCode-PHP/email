@@ -35,6 +35,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -406,7 +407,7 @@ final class SmtpSessionTest extends TestCase
         yield 'DATA for good' => [['250 OK', '250 OK', '554 5.5.1 No valid recipients'], DeliveryRejectedException::byReply('DATA', new SmtpReply(554, ['5.5.1 No valid recipients']))];
         yield 'the data for good' => [['250 OK', '250 OK', '354 Go', '552 5.3.4 Too big'], DeliveryRejectedException::byReply('DATA', new SmtpReply(552, ['5.3.4 Too big']))];
         yield 'the data for now' => [['250 OK', '250 OK', '354 Go', '451 4.7.1 Greylisted'], DeliveryDeferredException::byReply('DATA', new SmtpReply(451, ['4.7.1 Greylisted']))];
-        yield 'the data with a code out of place' => [['250 OK', '250 OK', '354 Go', '354 Again'], UnexpectedReplyException::toCommand('DATA', 354)];
+        yield 'DATA with a code out of place' => [['250 OK', '250 OK', '250 What?'], UnexpectedReplyException::toCommand('DATA', 250)];
     }
 
     /** @param list<string> $replies */
@@ -438,6 +439,21 @@ final class SmtpSessionTest extends TestCase
         } catch (DeliveryUncertainException $exception) {
             self::assertSame(MailCode::Uncertain, $exception->errorCode);
             self::assertSame($failure, $exception->getPrevious());
+        }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    #[TestWith([300])]
+    #[TestWith([354])]
+    #[TestWith([399])]
+    public function aReplyToTheDataThatNeitherAcceptsNorRefusesLeavesTheDeliveryUncertain(int $code): void
+    {
+        try {
+            self::session(self::script(['250 OK', '250 OK', '354 Go', $code . ' What?']))->deliver(new Address('a@example.org'), [new Address('b@example.org')], "x\r\n", self::capabilities());
+            self::fail('delivered');
+        } catch (DeliveryUncertainException $exception) {
+            self::assertEquals(UnexpectedReplyException::toCommand('DATA', $code), $exception->getPrevious());
         }
     }
 

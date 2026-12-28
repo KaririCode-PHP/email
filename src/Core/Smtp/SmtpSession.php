@@ -27,9 +27,10 @@ use KaririCode\Email\Exception\UnexpectedReplyException;
  * The SMTP dialog on one connection: the greeting, EHLO, STARTTLS and EHLO
  * again, AUTH, then one transaction of MAIL, RCPT for each recipient, DATA
  * and the dot-stuffed message. Every reply is read in full and checked
- * against the grammar of RFC 5321 before its code is believed; a failure
- * after the message data is sent becomes a DeliveryUncertainException, so
- * no caller resends a message the server may have taken.
+ * against the grammar of RFC 5321 before its code is believed; once the
+ * message data is sent, anything but a reply that accepts or refuses it
+ * becomes a DeliveryUncertainException, so no caller resends a message the
+ * server may have taken.
  *
  * Preconditions: the connection is fresh; deliver() follows open(); the
  * raw message is 7-bit with CRLF line ends, as MimeWriter writes it.
@@ -189,7 +190,7 @@ final readonly class SmtpSession
         return $this->read();
     }
 
-    /** @throws DeliveryUncertainException|DeliveryDeferredException|DeliveryRejectedException|SmtpProtocolException */
+    /** @throws DeliveryUncertainException|DeliveryDeferredException|DeliveryRejectedException */
     private function finish(): SmtpReply
     {
         try {
@@ -198,11 +199,14 @@ final readonly class SmtpSession
             throw DeliveryUncertainException::afterData($failure);
         }
 
-        if (!$reply->isSuccess()) {
-            throw self::failure('DATA', $reply);
+        if ($reply->isSuccess()) {
+            return $reply;
         }
 
-        return $reply;
+        $failure = self::failure('DATA', $reply);
+
+        // A code that neither accepts nor refuses the message says nothing of where it is.
+        throw $failure instanceof SmtpProtocolException ? DeliveryUncertainException::afterData($failure) : $failure;
     }
 
     /** Cancels the transaction after a refused recipient; a failure here changes nothing. */

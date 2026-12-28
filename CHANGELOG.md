@@ -18,6 +18,10 @@ follows [Semantic Versioning](https://semver.org/).
 - A recipient answered with a code that is neither 250, 251, 4xx nor 5xx ends
   in `UnexpectedReplyException` (MAIL_3933), as SPEC-001 §6.1 says, and no
   longer in `DeliveryRejectedException`.
+- A server that answers the message data with a 3xx code ends the send in
+  `DeliveryUncertainException` (MAIL_3970), and no longer in
+  `UnexpectedReplyException`. `FailoverTransport` therefore stops: it sent the
+  message again through the next server, although the first may have taken it.
 
 ### Changed
 

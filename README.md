@@ -267,7 +267,7 @@ failure says what the caller can do:
 |---|---|---|
 | `DeliveryDeferredException` | a 4xx reply: the server asks to try later | retry later, with the same message |
 | `DeliveryRejectedException` | a 5xx reply: the server refused a recipient, the sender or the message | do not retry; `$e->reply` says why |
-| `DeliveryUncertainException` | the data went out and no reply came | check before sending again: the message may have arrived |
+| `DeliveryUncertainException` | the data went out and no reply accepted or refused the message | check before sending again: the message may have arrived |
 | `ConnectionFailedException`, `SmtpTimeoutException`, `SmtpProtocolException`, `AuthenticationFailedException` | the server could not be used | try another server, or later |
 | `InvalidMessageException`, `MailConfigurationException` | the message or the settings are wrong | fix the code or the configuration |
 
@@ -454,7 +454,7 @@ Every exception implements `MailException`; `InvalidMessageException`,
 | MAIL-3955 | `TimedOut` | `SmtpTimeoutException` (DeadlineExceeded) | `after` | no reply within the timeout |
 | MAIL-3960 | `Deferred` | `DeliveryDeferredException` (Runtime) | `byReply` | a 4xx reply to a command |
 | MAIL-3965 | `Rejected` | `DeliveryRejectedException` (Validation) | `byReply`, `recipient` | a 5xx reply to a command or a recipient |
-| MAIL-3970 | `Uncertain` | `DeliveryUncertainException` (Runtime) | `afterData` | the data sent and no reply after it |
+| MAIL-3970 | `Uncertain` | `DeliveryUncertainException` (Runtime) | `afterData` | the data sent and no reply after it that accepts or refuses the message |
 | MAIL-3975 | `AllTransportsFailed` | `AllTransportsFailedException` (Runtime) | `after` | every transport of a failover failed |
 
 ```php

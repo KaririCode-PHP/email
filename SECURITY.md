@@ -44,7 +44,7 @@ It defends these things:
 | A Bcc recipient is disclosed to the others (CWE-200) | Bcc addresses go only to the server, as RCPT, never into the message |
 | A hostile or broken server holds the client: an endless reply, a line without an end, silence (CWE-400) | at most 100 lines per reply and 2048 bytes per line (MAIL_3931); every read and write has a timeout (MAIL_3955) |
 | A message too large for memory or for the server | a size limit, 25 MiB by default, checked before and after encoding, and the server's SIZE checked before sending (MAIL_3913) |
-| A message sent twice after a failure that hid whether it arrived | a failure after the data is `DeliveryUncertainException` (MAIL_3970), and a failover never moves on after it |
+| A message sent twice after a failure that hid whether it arrived | when no reply accepts or refuses the message after its data, the send ends in `DeliveryUncertainException` (MAIL_3970), and a failover never moves on after it |
 | An attachment that reads a file the user named (CWE-22) | attachments are content; the package never opens a file |
 | Addresses and personal data in logs | messages name the part or the command, never an address, a header value or the text of the server's reply (Specification E-047) |
 

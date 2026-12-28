@@ -173,15 +173,15 @@ StreamConnectorTest).
 `DeliveryDeferredException` (MAIL_3960), 5xx `DeliveryRejectedException`
 (MAIL_3965), and 1xx–3xx out of place `UnexpectedReplyException`, an
 `SmtpProtocolException` (MAIL_3933),
-each carrying the command (SmtpSessionTest).
+each carrying the command, except after the data (6.3) (SmtpSessionTest).
 
 6.2. A `RCPT` answered with anything but 250 or 251 MUST be followed by
 `RSET`. For a 5xx the exception names the position of the recipient among the
 recipients (SmtpSessionTest).
 
-6.3. A failure while the reply to the data is awaited MUST throw
-`DeliveryUncertainException` (MAIL_3970) with the failure chained
-(SmtpSessionTest).
+6.3. A failure while the reply to the data is awaited, or a reply to the data
+that is not 2xx, 4xx or 5xx, MUST throw `DeliveryUncertainException`
+(MAIL_3970) with the failure chained (SmtpSessionTest, SmtpTransportTest).
 
 6.4. `FailoverTransport` MUST try the next transport after
 `ConnectionFailedException`, `DeliveryDeferredException`,

@@ -9,8 +9,8 @@ use Throwable;
 
 /**
  * The message data reached the server, but the server did not confirm it:
- * the connection closed, the reply did not come in time or could not be
- * read. The server may have accepted the message, so sending it again may
+ * the connection closed, or the reply did not come in time, could not be
+ * read or neither accepts nor refuses the message. The server may have accepted the message, so sending it again may
  * deliver it twice; a failover does not try another transport.
  *
  * Preconditions: built only through the named constructor, which chains
