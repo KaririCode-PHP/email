@@ -402,6 +402,7 @@ final class SmtpSessionTest extends TestCase
         yield 'MAIL with 500' => [['500 Syntax error'], DeliveryRejectedException::byReply('MAIL', new SmtpReply(500, ['Syntax error']))];
         yield 'MAIL with 400' => [['400 Try later'], DeliveryDeferredException::byReply('MAIL', new SmtpReply(400, ['Try later']))];
         yield 'MAIL with 399' => [['399 What?'], UnexpectedReplyException::toCommand('MAIL', 399)];
+        yield 'RCPT with 500' => [['250 OK', '500 Syntax error', '250 Flushed'], DeliveryRejectedException::recipient(1, 1, new SmtpReply(500, ['Syntax error']))];
         yield 'DATA for good' => [['250 OK', '250 OK', '554 5.5.1 No valid recipients'], DeliveryRejectedException::byReply('DATA', new SmtpReply(554, ['5.5.1 No valid recipients']))];
         yield 'the data for good' => [['250 OK', '250 OK', '354 Go', '552 5.3.4 Too big'], DeliveryRejectedException::byReply('DATA', new SmtpReply(552, ['5.3.4 Too big']))];
         yield 'the data for now' => [['250 OK', '250 OK', '354 Go', '451 4.7.1 Greylisted'], DeliveryDeferredException::byReply('DATA', new SmtpReply(451, ['4.7.1 Greylisted']))];
